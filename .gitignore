@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+models/*.joblib
+models/*.pkl
+/ecommerce_dataset.csv
+/online_retail_II.xlsx
+/olist_Brazillian_db/
+data/raw/*.csv
+!data/raw/README.md
+data/processed/*.csv
+reports/*.csv
+reports/figures/*.png
