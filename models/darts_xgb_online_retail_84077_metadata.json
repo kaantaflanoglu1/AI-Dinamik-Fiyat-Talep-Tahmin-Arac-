@@ -1,0 +1,120 @@
+{
+  "model_type": "darts.models.XGBModel",
+  "stock_code": "84077",
+  "description": "WORLD WAR 2 GLIDERS ASSTD DESIGNS",
+  "training_rows": 558,
+  "validation_rows": 181,
+  "target_col": "quantity_sold",
+  "past_covariate_cols": [
+    "avg_unit_price",
+    "sales_rolling_mean_7",
+    "sales_rolling_mean_30"
+  ],
+  "future_covariate_cols": [
+    "discount_proxy",
+    "discount_depth",
+    "relative_price_index",
+    "dayofweek_sin",
+    "dayofweek_cos",
+    "month_sin",
+    "month_cos",
+    "is_weekend",
+    "is_holiday",
+    "days_until_holiday",
+    "days_until_holiday_norm",
+    "is_pre_holiday_7d",
+    "is_holiday_season"
+  ],
+  "lags": 30,
+  "lags_past_covariates": 30,
+  "lags_future_covariates": [
+    14,
+    30
+  ],
+  "output_chunk_length": 30,
+  "xgb_objective": "count:poisson",
+  "xgb_eval_metric": "poisson-nloglik",
+  "discount_threshold": 0.15,
+  "inventory_feature_available": false,
+  "inventory_feature_note": "Online Retail II has StockCode as a SKU identifier but no stock-on-hand/inventory level field.",
+  "validation_metrics": {
+    "mae": 83.16553272803624,
+    "rmse": 140.67873069407625,
+    "smape": 118.13756920125131,
+    "aligned_rows": 30,
+    "dropped_rows": 0,
+    "xgb_objective": "count:poisson"
+  },
+  "baseline_comparison": [
+    {
+      "model": "darts_xgb",
+      "aligned_rows": 30,
+      "dropped_rows": 0,
+      "mae": 83.16553272803624,
+      "rmse": 140.67873069407625,
+      "smape": 118.13756920125131,
+      "mean_actual": 105.93333333333334,
+      "mean_prediction": 91.2460037668546,
+      "beats_weekly_naive_mae": true
+    },
+    {
+      "model": "weekly_naive",
+      "aligned_rows": 30,
+      "dropped_rows": 0,
+      "mae": 127.4,
+      "rmse": 206.4257735845987,
+      "smape": 150.88008618386735,
+      "mean_actual": 105.93333333333334,
+      "mean_prediction": 70.6,
+      "beats_weekly_naive_mae": false
+    }
+  ],
+  "rolling_validation_summary": {
+    "windows": 6.0,
+    "xgb_mean_mae": 111.3252166128821,
+    "naive_mean_mae": 164.88888888888889,
+    "xgb_mean_smape": 110.24848369874415,
+    "naive_mean_smape": 113.74294645094533,
+    "share_windows_xgb_beats_naive": 0.8333333333333334,
+    "total_xgb_dropped_rows": 0.0,
+    "total_naive_dropped_rows": 0.0
+  },
+  "discount_diagnostics": [
+    {
+      "year": 2009,
+      "days": 31,
+      "demand_days": 16,
+      "zero_demand_share": 0.4838709677419355,
+      "discount_proxy_days": 0,
+      "discount_proxy_rate": 0.0,
+      "nonzero_discount_depth_days": 3,
+      "avg_discount_depth": 0.0066142823353834215,
+      "max_discount_depth": 0.09458128078817718,
+      "min_relative_price_index": 0.9054187192118228
+    },
+    {
+      "year": 2010,
+      "days": 365,
+      "demand_days": 235,
+      "zero_demand_share": 0.3561643835616438,
+      "discount_proxy_days": 8,
+      "discount_proxy_rate": 0.021917808219178082,
+      "nonzero_discount_depth_days": 81,
+      "avg_discount_depth": 0.01989367733062716,
+      "max_discount_depth": 0.3407264782507501,
+      "min_relative_price_index": 0.6592735217492499
+    },
+    {
+      "year": 2011,
+      "days": 343,
+      "demand_days": 219,
+      "zero_demand_share": 0.36151603498542273,
+      "discount_proxy_days": 49,
+      "discount_proxy_rate": 0.14285714285714285,
+      "nonzero_discount_depth_days": 188,
+      "avg_discount_depth": 0.055142839699908144,
+      "max_discount_depth": 0.293527692163168,
+      "min_relative_price_index": 0.706472307836832
+    }
+  ]
+}

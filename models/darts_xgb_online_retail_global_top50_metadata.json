@@ -1,0 +1,1944 @@
+{
+  "model_type": "darts.models.XGBModel",
+  "scope": "global_top50_by_active_days",
+  "stock_codes": [
+    "85123A",
+    "21212",
+    "20725",
+    "85099B",
+    "21080",
+    "84879",
+    "21931",
+    "20727",
+    "20728",
+    "21754",
+    "20726",
+    "21232",
+    "20914",
+    "20724",
+    "21977",
+    "22197",
+    "22178",
+    "85099C",
+    "21790",
+    "84991",
+    "22355",
+    "85099F",
+    "21755",
+    "21034",
+    "22384",
+    "22090",
+    "22383",
+    "47566",
+    "22411",
+    "22382",
+    "84946",
+    "22356",
+    "21213",
+    "82580",
+    "22386",
+    "20685",
+    "20719",
+    "84836",
+    "22139",
+    "84978",
+    "82494L",
+    "22083",
+    "48194",
+    "21175",
+    "21731",
+    "21929",
+    "21843",
+    "20723",
+    "84970S",
+    "21928"
+  ],
+  "top_n_requested": 50,
+  "products_trained": 50,
+  "target_col": "quantity_sold",
+  "past_covariate_cols": [
+    "avg_unit_price",
+    "sales_rolling_mean_7",
+    "sales_rolling_mean_30"
+  ],
+  "future_covariate_cols": [
+    "discount_proxy",
+    "discount_depth",
+    "relative_price_index",
+    "dayofweek_sin",
+    "dayofweek_cos",
+    "month_sin",
+    "month_cos",
+    "is_weekend",
+    "is_holiday",
+    "days_until_holiday",
+    "days_until_holiday_norm",
+    "is_pre_holiday_7d",
+    "is_holiday_season"
+  ],
+  "static_covariate_cols": [
+    "stock_code_label_encoded",
+    "stock_code_rank_active_days",
+    "active_days",
+    "active_days_log1p",
+    "total_quantity_log1p",
+    "total_revenue_log1p",
+    "avg_unit_price_static",
+    "mean_daily_quantity",
+    "demand_day_share"
+  ],
+  "static_id_col": "stock_code_label_encoded",
+  "profile_static_covariate_cols": [
+    "stock_code_rank_active_days",
+    "active_days",
+    "active_days_log1p",
+    "total_quantity_log1p",
+    "total_revenue_log1p",
+    "avg_unit_price_static",
+    "mean_daily_quantity",
+    "demand_day_share"
+  ],
+  "xgb_enable_categorical": true,
+  "lags": 30,
+  "lags_past_covariates": 30,
+  "lags_future_covariates": [
+    14,
+    30
+  ],
+  "output_chunk_length": 30,
+  "xgb_objective": "count:poisson",
+  "xgb_eval_metric": "poisson-nloglik",
+  "uses_static_covariates": true,
+  "static_covariate_tests": [
+    {
+      "StockCode": "85123A",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 0,
+      "stock_label_actual": 0,
+      "stock_label_matches": true,
+      "active_days_static": 603.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21212",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 1,
+      "stock_label_actual": 1,
+      "stock_label_matches": true,
+      "active_days_static": 594.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20725",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 2,
+      "stock_label_actual": 2,
+      "stock_label_matches": true,
+      "active_days_static": 594.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "85099B",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 3,
+      "stock_label_actual": 3,
+      "stock_label_matches": true,
+      "active_days_static": 589.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21080",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 4,
+      "stock_label_actual": 4,
+      "stock_label_matches": true,
+      "active_days_static": 584.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "84879",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 5,
+      "stock_label_actual": 5,
+      "stock_label_matches": true,
+      "active_days_static": 582.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21931",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 6,
+      "stock_label_actual": 6,
+      "stock_label_matches": true,
+      "active_days_static": 579.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20727",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 7,
+      "stock_label_actual": 7,
+      "stock_label_matches": true,
+      "active_days_static": 579.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20728",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 8,
+      "stock_label_actual": 8,
+      "stock_label_matches": true,
+      "active_days_static": 572.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21754",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 9,
+      "stock_label_actual": 9,
+      "stock_label_matches": true,
+      "active_days_static": 572.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20726",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 10,
+      "stock_label_actual": 10,
+      "stock_label_matches": true,
+      "active_days_static": 570.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21232",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 11,
+      "stock_label_actual": 11,
+      "stock_label_matches": true,
+      "active_days_static": 567.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20914",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 12,
+      "stock_label_actual": 12,
+      "stock_label_matches": true,
+      "active_days_static": 567.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20724",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 13,
+      "stock_label_actual": 13,
+      "stock_label_matches": true,
+      "active_days_static": 566.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21977",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 14,
+      "stock_label_actual": 14,
+      "stock_label_matches": true,
+      "active_days_static": 565.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22197",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 15,
+      "stock_label_actual": 15,
+      "stock_label_matches": true,
+      "active_days_static": 563.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22178",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 16,
+      "stock_label_actual": 16,
+      "stock_label_matches": true,
+      "active_days_static": 560.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "85099C",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 17,
+      "stock_label_actual": 17,
+      "stock_label_matches": true,
+      "active_days_static": 560.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21790",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 18,
+      "stock_label_actual": 18,
+      "stock_label_matches": true,
+      "active_days_static": 560.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "84991",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 19,
+      "stock_label_actual": 19,
+      "stock_label_matches": true,
+      "active_days_static": 559.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22355",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 20,
+      "stock_label_actual": 20,
+      "stock_label_matches": true,
+      "active_days_static": 555.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "85099F",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 21,
+      "stock_label_actual": 21,
+      "stock_label_matches": true,
+      "active_days_static": 548.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21755",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 22,
+      "stock_label_actual": 22,
+      "stock_label_matches": true,
+      "active_days_static": 548.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21034",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 23,
+      "stock_label_actual": 23,
+      "stock_label_matches": true,
+      "active_days_static": 547.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22384",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 24,
+      "stock_label_actual": 24,
+      "stock_label_matches": true,
+      "active_days_static": 544.0,
+      "target_len": 684,
+      "past_len": 684,
+      "future_len": 684,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22090",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 25,
+      "stock_label_actual": 25,
+      "stock_label_matches": true,
+      "active_days_static": 544.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22383",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 26,
+      "stock_label_actual": 26,
+      "stock_label_matches": true,
+      "active_days_static": 543.0,
+      "target_len": 687,
+      "past_len": 687,
+      "future_len": 687,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "47566",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 27,
+      "stock_label_actual": 27,
+      "stock_label_matches": true,
+      "active_days_static": 541.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22411",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 28,
+      "stock_label_actual": 28,
+      "stock_label_matches": true,
+      "active_days_static": 540.0,
+      "target_len": 680,
+      "past_len": 680,
+      "future_len": 680,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22382",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 29,
+      "stock_label_actual": 29,
+      "stock_label_matches": true,
+      "active_days_static": 540.0,
+      "target_len": 686,
+      "past_len": 686,
+      "future_len": 686,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "84946",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 30,
+      "stock_label_actual": 30,
+      "stock_label_matches": true,
+      "active_days_static": 539.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22356",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 31,
+      "stock_label_actual": 31,
+      "stock_label_matches": true,
+      "active_days_static": 539.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21213",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 32,
+      "stock_label_actual": 32,
+      "stock_label_matches": true,
+      "active_days_static": 538.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "82580",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 33,
+      "stock_label_actual": 33,
+      "stock_label_matches": true,
+      "active_days_static": 538.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22386",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 34,
+      "stock_label_actual": 34,
+      "stock_label_matches": true,
+      "active_days_static": 537.0,
+      "target_len": 680,
+      "past_len": 680,
+      "future_len": 680,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20685",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 35,
+      "stock_label_actual": 35,
+      "stock_label_matches": true,
+      "active_days_static": 536.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20719",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 36,
+      "stock_label_actual": 36,
+      "stock_label_matches": true,
+      "active_days_static": 535.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "84836",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 37,
+      "stock_label_actual": 37,
+      "stock_label_matches": true,
+      "active_days_static": 532.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22139",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 38,
+      "stock_label_actual": 38,
+      "stock_label_matches": true,
+      "active_days_static": 529.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "84978",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 39,
+      "stock_label_actual": 39,
+      "stock_label_matches": true,
+      "active_days_static": 527.0,
+      "target_len": 736,
+      "past_len": 736,
+      "future_len": 736,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "82494L",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 40,
+      "stock_label_actual": 40,
+      "stock_label_matches": true,
+      "active_days_static": 527.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "22083",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 41,
+      "stock_label_actual": 41,
+      "stock_label_matches": true,
+      "active_days_static": 526.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "48194",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 42,
+      "stock_label_actual": 42,
+      "stock_label_matches": true,
+      "active_days_static": 526.0,
+      "target_len": 738,
+      "past_len": 738,
+      "future_len": 738,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21175",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 43,
+      "stock_label_actual": 43,
+      "stock_label_matches": true,
+      "active_days_static": 525.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21731",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 44,
+      "stock_label_actual": 44,
+      "stock_label_matches": true,
+      "active_days_static": 523.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21929",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 45,
+      "stock_label_actual": 45,
+      "stock_label_matches": true,
+      "active_days_static": 523.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21843",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 46,
+      "stock_label_actual": 46,
+      "stock_label_matches": true,
+      "active_days_static": 523.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "20723",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 47,
+      "stock_label_actual": 47,
+      "stock_label_matches": true,
+      "active_days_static": 522.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "84970S",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 48,
+      "stock_label_actual": 48,
+      "stock_label_matches": true,
+      "active_days_static": 520.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    },
+    {
+      "StockCode": "21928",
+      "has_static_covariates": true,
+      "static_shape": [
+        1,
+        9
+      ],
+      "same_static_columns": true,
+      "stock_label_expected": 49,
+      "stock_label_actual": 49,
+      "stock_label_matches": true,
+      "active_days_static": 520.0,
+      "target_len": 739,
+      "past_len": 739,
+      "future_len": 739,
+      "past_components_ok": true,
+      "future_components_ok": true
+    }
+  ],
+  "validation_summary": {
+    "products_evaluated": 50.0,
+    "share_products_xgb_beats_naive_mae": 0.8,
+    "xgb_mean_mae": 29.735053845326107,
+    "naive_mean_mae": 39.268,
+    "xgb_median_mae": 25.06231478763123,
+    "naive_median_mae": 39.0,
+    "xgb_mean_smape": 106.5232977573356,
+    "naive_mean_smape": 114.0630492436986
+  },
+  "validation_by_product": [
+    {
+      "StockCode": "85123A",
+      "description": "WHITE HANGING HEART T-LIGHT HOLDER",
+      "active_days": 603,
+      "total_quantity": 96147.0,
+      "xgb_mae": 87.59895864129066,
+      "naive_mae": 39.53333333333333,
+      "xgb_smape": 119.54376165819582,
+      "naive_smape": 86.06322826611856,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "21212",
+      "description": "PACK OF 72 RETRO SPOT CAKE CASES",
+      "active_days": 594,
+      "total_quantity": 96560.0,
+      "xgb_mae": 86.95249522924424,
+      "naive_mae": 88.96666666666667,
+      "xgb_smape": 120.65648813821839,
+      "naive_smape": 117.75090335942524,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20725",
+      "description": "LUNCH BAG RED SPOTTY",
+      "active_days": 594,
+      "total_quantity": 40942.0,
+      "xgb_mae": 33.84975671743353,
+      "naive_mae": 51.233333333333334,
+      "xgb_smape": 86.06464785717053,
+      "naive_smape": 88.82550681167275,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "85099B",
+      "description": "JUMBO BAG RED WHITE SPOTTY ",
+      "active_days": 589,
+      "total_quantity": 98349.0,
+      "xgb_mae": 65.53269531826179,
+      "naive_mae": 89.7,
+      "xgb_smape": 75.36791043460629,
+      "naive_smape": 76.4572730323943,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21080",
+      "description": "SET/20 RED SPOTTY PAPER NAPKINS ",
+      "active_days": 584,
+      "total_quantity": 31823.0,
+      "xgb_mae": 20.63327433814605,
+      "naive_mae": 39.0,
+      "xgb_smape": 84.67564146570268,
+      "naive_smape": 83.50935264314734,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "84879",
+      "description": "ASSORTED COLOUR BIRD ORNAMENT",
+      "active_days": 582,
+      "total_quantity": 81809.0,
+      "xgb_mae": 32.583290599286556,
+      "naive_mae": 41.833333333333336,
+      "xgb_smape": 83.33357083784752,
+      "naive_smape": 88.20084218076856,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21931",
+      "description": "JUMBO STORAGE BAG SUKI",
+      "active_days": 579,
+      "total_quantity": 29503.0,
+      "xgb_mae": 30.61267255693674,
+      "naive_mae": 35.2,
+      "xgb_smape": 109.0584741223473,
+      "naive_smape": 93.9246364929409,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20727",
+      "description": "LUNCH BAG  BLACK SKULL.",
+      "active_days": 579,
+      "total_quantity": 27126.0,
+      "xgb_mae": 22.78623509208361,
+      "naive_mae": 43.06666666666667,
+      "xgb_smape": 76.68045764185128,
+      "naive_smape": 99.43869315532025,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20728",
+      "description": "LUNCH BAG CARS BLUE",
+      "active_days": 572,
+      "total_quantity": 24892.0,
+      "xgb_mae": 35.49886671553055,
+      "naive_mae": 48.0,
+      "xgb_smape": 94.33087381153183,
+      "naive_smape": 106.20144393873181,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21754",
+      "description": "HOME BUILDING BLOCK WORD",
+      "active_days": 572,
+      "total_quantity": 7847.0,
+      "xgb_mae": 5.274874545137087,
+      "naive_mae": 4.533333333333333,
+      "xgb_smape": 110.31600975578762,
+      "naive_smape": 113.20348801525273,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "20726",
+      "description": "LUNCH BAG WOODLAND",
+      "active_days": 570,
+      "total_quantity": 22341.0,
+      "xgb_mae": 29.33149259512623,
+      "naive_mae": 28.433333333333334,
+      "xgb_smape": 110.11088609938871,
+      "naive_smape": 91.95408535617078,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "21232",
+      "description": "STRAWBERRY CERAMIC TRINKET BOX",
+      "active_days": 567,
+      "total_quantity": 38981.0,
+      "xgb_mae": 16.682963799188535,
+      "naive_mae": 20.633333333333333,
+      "xgb_smape": 90.27215308690192,
+      "naive_smape": 93.80501774470875,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20914",
+      "description": "SET/5 RED SPOTTY LID GLASS BOWLS",
+      "active_days": 567,
+      "total_quantity": 18979.0,
+      "xgb_mae": 12.098201019565265,
+      "naive_mae": 18.133333333333333,
+      "xgb_smape": 98.50155608027492,
+      "naive_smape": 125.37768147018366,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20724",
+      "description": "RED SPOTTY CHARLOTTE BAG",
+      "active_days": 566,
+      "total_quantity": 32487.0,
+      "xgb_mae": 45.830388843019804,
+      "naive_mae": 61.56666666666667,
+      "xgb_smape": 106.91066603001696,
+      "naive_smape": 101.20681169599781,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21977",
+      "description": "PACK OF 60 PINK PAISLEY CAKE CASES",
+      "active_days": 565,
+      "total_quantity": 56794.0,
+      "xgb_mae": 65.55511898597082,
+      "naive_mae": 51.56666666666667,
+      "xgb_smape": 128.89117881538897,
+      "naive_smape": 124.96644553803242,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "22197",
+      "description": "POPCORN HOLDER , SMALL ",
+      "active_days": 563,
+      "total_quantity": 89898.0,
+      "xgb_mae": 48.94239269991716,
+      "naive_mae": 60.43333333333333,
+      "xgb_smape": 90.1401760553998,
+      "naive_smape": 99.07953744108998,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22178",
+      "description": "VICTORIAN GLASS HANGING T-LIGHT",
+      "active_days": 560,
+      "total_quantity": 40748.0,
+      "xgb_mae": 36.070931532482305,
+      "naive_mae": 62.733333333333334,
+      "xgb_smape": 101.28291377087064,
+      "naive_smape": 112.08013330419526,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "85099C",
+      "description": "JUMBO  BAG BAROQUE BLACK WHITE",
+      "active_days": 560,
+      "total_quantity": 31249.0,
+      "xgb_mae": 22.57941259195407,
+      "naive_mae": 42.4,
+      "xgb_smape": 88.08701404703278,
+      "naive_smape": 97.57740621477213,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21790",
+      "description": "VINTAGE SNAP CARDS",
+      "active_days": 560,
+      "total_quantity": 27942.0,
+      "xgb_mae": 23.900533995032312,
+      "naive_mae": 47.4,
+      "xgb_smape": 107.09325185051186,
+      "naive_smape": 151.60284317695428,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "84991",
+      "description": "60 TEATIME FAIRY CAKE CASES",
+      "active_days": 559,
+      "total_quantity": 54716.0,
+      "xgb_mae": 45.02596953908603,
+      "naive_mae": 56.13333333333333,
+      "xgb_smape": 130.50087448011118,
+      "naive_smape": 154.55275348761913,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22355",
+      "description": "CHARLOTTE BAG , SUKI DESIGN",
+      "active_days": 555,
+      "total_quantity": 32692.0,
+      "xgb_mae": 36.071880752344924,
+      "naive_mae": 39.0,
+      "xgb_smape": 108.08792615757345,
+      "naive_smape": 108.45647096146168,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "85099F",
+      "description": "JUMBO BAG STRAWBERRY",
+      "active_days": 548,
+      "total_quantity": 37124.0,
+      "xgb_mae": 38.75376916428407,
+      "naive_mae": 75.56666666666666,
+      "xgb_smape": 104.32237488023897,
+      "naive_smape": 126.30789060752967,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21755",
+      "description": "LOVE BUILDING BLOCK WORD",
+      "active_days": 548,
+      "total_quantity": 5774.0,
+      "xgb_mae": 6.148851444323857,
+      "naive_mae": 6.266666666666667,
+      "xgb_smape": 126.03687343887387,
+      "naive_smape": 141.69028012230845,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21034",
+      "description": "REX CASH+CARRY JUMBO SHOPPER",
+      "active_days": 547,
+      "total_quantity": 4240.0,
+      "xgb_mae": 3.996185108522574,
+      "naive_mae": 3.6666666666666665,
+      "xgb_smape": 108.5953687930083,
+      "naive_smape": 102.79971433961246,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "22384",
+      "description": "LUNCHBAG PINK RETROSPOT",
+      "active_days": 544,
+      "total_quantity": 21037.0,
+      "xgb_mae": 20.057673189540704,
+      "naive_mae": 49.833333333333336,
+      "xgb_smape": 76.80940786704741,
+      "naive_smape": 98.41260385818676,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22090",
+      "description": "PAPER BUNTING RETRO SPOTS",
+      "active_days": 544,
+      "total_quantity": 16808.0,
+      "xgb_mae": 18.61953795651595,
+      "naive_mae": 31.733333333333334,
+      "xgb_smape": 98.94880196280253,
+      "naive_smape": 107.02276544299714,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22383",
+      "description": "LUNCHBAG SUKI  DESIGN ",
+      "active_days": 543,
+      "total_quantity": 25461.0,
+      "xgb_mae": 25.617182070265212,
+      "naive_mae": 42.733333333333334,
+      "xgb_smape": 93.06571353856972,
+      "naive_smape": 113.04587934899403,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "47566",
+      "description": "PARTY BUNTING",
+      "active_days": 541,
+      "total_quantity": 28378.0,
+      "xgb_mae": 51.33794083793958,
+      "naive_mae": 74.66666666666667,
+      "xgb_smape": 91.01126477738532,
+      "naive_smape": 91.85226949196534,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22411",
+      "description": "JUMBO SHOPPER VINTAGE RED PAISLEY",
+      "active_days": 540,
+      "total_quantity": 27732.0,
+      "xgb_mae": 27.901029761632284,
+      "naive_mae": 25.2,
+      "xgb_smape": 101.18849035914255,
+      "naive_smape": 91.16679631963565,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "22382",
+      "description": "LUNCHBAG SPACEBOY DESIGN ",
+      "active_days": 540,
+      "total_quantity": 20458.0,
+      "xgb_mae": 24.06188024133444,
+      "naive_mae": 31.5,
+      "xgb_smape": 97.81937658340453,
+      "naive_smape": 81.78339498879794,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "84946",
+      "description": "ANTIQUE SILVER TEA GLASS ETCHED",
+      "active_days": 539,
+      "total_quantity": 38064.0,
+      "xgb_mae": 46.13757526427507,
+      "naive_mae": 53.833333333333336,
+      "xgb_smape": 119.55022031399815,
+      "naive_smape": 137.25355961871105,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22356",
+      "description": "CHARLOTTE BAG , PINK/WHITE SPOTS",
+      "active_days": 539,
+      "total_quantity": 20237.0,
+      "xgb_mae": 24.507447504997252,
+      "naive_mae": 36.46666666666667,
+      "xgb_smape": 93.80053725878798,
+      "naive_smape": 108.98497443814452,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21213",
+      "description": "PACK OF 72 SKULL CAKE CASES",
+      "active_days": 538,
+      "total_quantity": 40733.0,
+      "xgb_mae": 40.58301721811294,
+      "naive_mae": 52.06666666666667,
+      "xgb_smape": 115.71925411685923,
+      "naive_smape": 129.7493107716201,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "82580",
+      "description": "BATHROOM METAL SIGN",
+      "active_days": 538,
+      "total_quantity": 13400.0,
+      "xgb_mae": 18.2279095766445,
+      "naive_mae": 28.2,
+      "xgb_smape": 114.54128985536734,
+      "naive_smape": 140.52306790880255,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22386",
+      "description": "JUMBO BAG PINK WITH WHITE SPOTS",
+      "active_days": 537,
+      "total_quantity": 39840.0,
+      "xgb_mae": 43.40354045132796,
+      "naive_mae": 58.0,
+      "xgb_smape": 96.90446639202686,
+      "naive_smape": 98.05638688415569,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20685",
+      "description": "RED SPOTTY COIR DOORMAT",
+      "active_days": 536,
+      "total_quantity": 9974.0,
+      "xgb_mae": 16.457535293201605,
+      "naive_mae": 49.7,
+      "xgb_smape": 144.02426664605912,
+      "naive_smape": 129.2693394786555,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "20719",
+      "description": "WOODLAND CHARLOTTE BAG",
+      "active_days": 535,
+      "total_quantity": 24945.0,
+      "xgb_mae": 38.412849979599315,
+      "naive_mae": 57.06666666666667,
+      "xgb_smape": 102.56573525948394,
+      "naive_smape": 114.30362181927447,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "84836",
+      "description": "ZINC METAL HEART DECORATION",
+      "active_days": 532,
+      "total_quantity": 20251.0,
+      "xgb_mae": 13.492546867579222,
+      "naive_mae": 13.566666666666666,
+      "xgb_smape": 122.03881902670692,
+      "naive_smape": 126.83844095181304,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22139",
+      "description": "RETRO SPOT TEA SET CERAMIC 11 PC ",
+      "active_days": 529,
+      "total_quantity": 10675.0,
+      "xgb_mae": 8.439003255218267,
+      "naive_mae": 17.233333333333334,
+      "xgb_smape": 100.0977141062001,
+      "naive_smape": 124.64287814185404,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "84978",
+      "description": "HANGING HEART JAR T-LIGHT HOLDER",
+      "active_days": 527,
+      "total_quantity": 21903.0,
+      "xgb_mae": 28.327123719950517,
+      "naive_mae": 43.36666666666667,
+      "xgb_smape": 110.25195821450315,
+      "naive_smape": 120.48619635747293,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "82494L",
+      "description": "WOODEN FRAME ANTIQUE WHITE ",
+      "active_days": 527,
+      "total_quantity": 15645.0,
+      "xgb_mae": 9.60353298485279,
+      "naive_mae": 13.666666666666666,
+      "xgb_smape": 93.49677456944706,
+      "naive_smape": 99.53791134271106,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "22083",
+      "description": "PAPER CHAIN KIT RETRO SPOT",
+      "active_days": 526,
+      "total_quantity": 14008.0,
+      "xgb_mae": 13.462435862421989,
+      "naive_mae": 12.0,
+      "xgb_smape": 133.0693977165125,
+      "naive_smape": 147.81723686053073,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "48194",
+      "description": "DOORMAT HEARTS",
+      "active_days": 526,
+      "total_quantity": 7847.0,
+      "xgb_mae": 18.986037260293962,
+      "naive_mae": 36.4,
+      "xgb_smape": 145.55327963472465,
+      "naive_smape": 155.59743941623395,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21175",
+      "description": "GIN + TONIC DIET METAL SIGN",
+      "active_days": 525,
+      "total_quantity": 20905.0,
+      "xgb_mae": 15.971188981831073,
+      "naive_mae": 15.333333333333334,
+      "xgb_smape": 97.23822730655914,
+      "naive_smape": 112.45976977381156,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "21731",
+      "description": "RED TOADSTOOL LED NIGHT LIGHT",
+      "active_days": 523,
+      "total_quantity": 29715.0,
+      "xgb_mae": 21.902288928379615,
+      "naive_mae": 29.166666666666668,
+      "xgb_smape": 128.206523306842,
+      "naive_smape": 135.9178413247635,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21929",
+      "description": "JUMBO BAG PINK VINTAGE PAISLEY",
+      "active_days": 523,
+      "total_quantity": 25954.0,
+      "xgb_mae": 30.785719393193723,
+      "naive_mae": 29.433333333333334,
+      "xgb_smape": 117.87333483920214,
+      "naive_smape": 112.60968648123983,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "21843",
+      "description": "RETRO SPOT CAKE STAND",
+      "active_days": 523,
+      "total_quantity": 6290.0,
+      "xgb_mae": 5.647461446623008,
+      "naive_mae": 4.233333333333333,
+      "xgb_smape": 130.89196056632477,
+      "naive_smape": 156.92607177768468,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": false
+    },
+    {
+      "StockCode": "20723",
+      "description": "STRAWBERRY CHARLOTTE BAG",
+      "active_days": 522,
+      "total_quantity": 18485.0,
+      "xgb_mae": 22.931111056605975,
+      "naive_mae": 32.06666666666667,
+      "xgb_smape": 102.5295117252234,
+      "naive_smape": 111.45612871178872,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "84970S",
+      "description": "HANGING HEART ZINC T-LIGHT HOLDER",
+      "active_days": 520,
+      "total_quantity": 26844.0,
+      "xgb_mae": 32.65922416895628,
+      "naive_mae": 37.63333333333333,
+      "xgb_smape": 130.06214198204458,
+      "naive_smape": 136.7892897871185,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    },
+    {
+      "StockCode": "21928",
+      "description": "JUMBO BAG SCANDINAVIAN PAISLEY",
+      "active_days": 520,
+      "total_quantity": 24780.0,
+      "xgb_mae": 16.908687170843283,
+      "naive_mae": 33.3,
+      "xgb_smape": 110.0453706327033,
+      "naive_smape": 135.61716153155803,
+      "xgb_aligned_rows": 30,
+      "naive_aligned_rows": 30,
+      "xgb_beats_naive_mae": true
+    }
+  ],
+  "feature_diagnostics": {
+    "feature_importance_path": "reports\\global_top50_feature_importance.csv",
+    "feature_group_importance_path": "reports\\global_top50_feature_group_importance.csv",
+    "feature_group_importance": [
+      {
+        "feature_group": "calendar_future_covariates",
+        "total_importance": 583964.02784729,
+        "importance_share": 0.5560987620935677,
+        "features_used": 8
+      },
+      {
+        "feature_group": "discount_future_covariates",
+        "total_importance": 222242.04978179932,
+        "importance_share": 0.2116372291361665,
+        "features_used": 3
+      },
+      {
+        "feature_group": "rolling_sales_past_covariates",
+        "total_importance": 148681.6873779297,
+        "importance_share": 0.14158697857065825,
+        "features_used": 2
+      },
+      {
+        "feature_group": "target_lags",
+        "total_importance": 73419.56414794922,
+        "importance_share": 0.06991617084126411,
+        "features_used": 1
+      },
+      {
+        "feature_group": "price_past_covariates",
+        "total_importance": 21801.154541015625,
+        "importance_share": 0.02076085935834346,
+        "features_used": 1
+      }
+    ],
+    "feature_learning_check": [
+      {
+        "feature_group": "rolling_sales_past_covariates",
+        "importance_share": 0.14158697857065825,
+        "features_used": 2,
+        "present_in_lagged_feature_matrix": true,
+        "used_by_model": true,
+        "needs_attention": false
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "importance_share": 0.5560987620935677,
+        "features_used": 8,
+        "present_in_lagged_feature_matrix": true,
+        "used_by_model": true,
+        "needs_attention": false
+      },
+      {
+        "feature_group": "discount_future_covariates",
+        "importance_share": 0.2116372291361665,
+        "features_used": 3,
+        "present_in_lagged_feature_matrix": true,
+        "used_by_model": true,
+        "needs_attention": false
+      },
+      {
+        "feature_group": "static_product_profile",
+        "importance_share": 0.0,
+        "features_used": 0,
+        "present_in_lagged_feature_matrix": true,
+        "used_by_model": false,
+        "needs_attention": true
+      },
+      {
+        "feature_group": "static_product_id_label",
+        "importance_share": 0.0,
+        "features_used": 0,
+        "present_in_lagged_feature_matrix": true,
+        "used_by_model": false,
+        "needs_attention": true
+      }
+    ],
+    "top_features": [
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "is_holiday",
+        "total_importance": 144029.3759765625,
+        "mean_importance": 1636.6974542791193,
+        "used_in_estimators": 88,
+        "feature_names_seen": 88,
+        "importance_share": 0.13715666353787914
+      },
+      {
+        "feature_group": "rolling_sales_past_covariates",
+        "base_feature": "sales_rolling_mean_30",
+        "total_importance": 118813.30712890625,
+        "mean_importance": 3960.443570963542,
+        "used_in_estimators": 30,
+        "feature_names_seen": 30,
+        "importance_share": 0.11314384082559588
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "days_until_holiday",
+        "total_importance": 93242.78814697266,
+        "mean_importance": 1059.57713803378,
+        "used_in_estimators": 88,
+        "feature_names_seen": 88,
+        "importance_share": 0.08879348143040744
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "dayofweek_cos",
+        "total_importance": 87963.8369140625,
+        "mean_importance": 1999.1781116832387,
+        "used_in_estimators": 9,
+        "feature_names_seen": 44,
+        "importance_share": 0.08376642821174354
+      },
+      {
+        "feature_group": "discount_future_covariates",
+        "base_feature": "discount_depth",
+        "total_importance": 82166.10693359375,
+        "mean_importance": 1867.4115212180398,
+        "used_in_estimators": 44,
+        "feature_names_seen": 44,
+        "importance_share": 0.07824535103687592
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "dayofweek_sin",
+        "total_importance": 82025.07983398438,
+        "mean_importance": 1864.2063598632812,
+        "used_in_estimators": 10,
+        "feature_names_seen": 44,
+        "importance_share": 0.07811105338877673
+      },
+      {
+        "feature_group": "discount_future_covariates",
+        "base_feature": "discount_proxy",
+        "total_importance": 76957.72080230713,
+        "mean_importance": 1749.039109143344,
+        "used_in_estimators": 44,
+        "feature_names_seen": 44,
+        "importance_share": 0.07328549573415988
+      },
+      {
+        "feature_group": "target_lags",
+        "base_feature": "quantity_sold",
+        "total_importance": 73419.56414794922,
+        "mean_importance": 1882.5529268704927,
+        "used_in_estimators": 38,
+        "feature_names_seen": 39,
+        "importance_share": 0.06991617084126411
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "month_cos",
+        "total_importance": 68154.69262695312,
+        "mean_importance": 1548.9702869762075,
+        "used_in_estimators": 44,
+        "feature_names_seen": 44,
+        "importance_share": 0.06490252548677108
+      },
+      {
+        "feature_group": "discount_future_covariates",
+        "base_feature": "relative_price_index",
+        "total_importance": 63118.22204589844,
+        "mean_importance": 1434.5050464976919,
+        "used_in_estimators": 44,
+        "feature_names_seen": 44,
+        "importance_share": 0.06010638236513071
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "is_weekend",
+        "total_importance": 43799.96142578125,
+        "mean_importance": 995.4536687677556,
+        "used_in_estimators": 4,
+        "feature_names_seen": 44,
+        "importance_share": 0.041709939597499475
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "month_sin",
+        "total_importance": 43005.40515136719,
+        "mean_importance": 977.3955716219815,
+        "used_in_estimators": 44,
+        "feature_names_seen": 44,
+        "importance_share": 0.04095329751075285
+      },
+      {
+        "feature_group": "rolling_sales_past_covariates",
+        "base_feature": "sales_rolling_mean_7",
+        "total_importance": 29868.380249023438,
+        "mean_importance": 995.6126749674479,
+        "used_in_estimators": 30,
+        "feature_names_seen": 30,
+        "importance_share": 0.028443137745062356
+      },
+      {
+        "feature_group": "price_past_covariates",
+        "base_feature": "avg_unit_price",
+        "total_importance": 21801.154541015625,
+        "mean_importance": 726.7051513671875,
+        "used_in_estimators": 30,
+        "feature_names_seen": 30,
+        "importance_share": 0.02076085935834346
+      },
+      {
+        "feature_group": "calendar_future_covariates",
+        "base_feature": "is_pre_holiday_7d",
+        "total_importance": 21742.887771606445,
+        "mean_importance": 494.15654026378286,
+        "used_in_estimators": 44,
+        "feature_names_seen": 44,
+        "importance_share": 0.020705372929737433
+      }
+    ],
+    "static_feature_matrix_check": {
+      "model_considers_static_covariates": true,
+      "lagged_feature_names_available": true,
+      "lagged_feature_count": 701,
+      "static_lagged_feature_count": 9,
+      "static_profile_lagged_feature_count": 8,
+      "static_label_id_lagged_feature_count": 1,
+      "active_days_lagged_feature_count": 3,
+      "expected_static_covariate_count": 9,
+      "sample_static_lagged_features": [
+        "stock_code_label_encoded_statcov_target_quantity_sold",
+        "stock_code_rank_active_days_statcov_target_quantity_sold",
+        "active_days_statcov_target_quantity_sold",
+        "active_days_log1p_statcov_target_quantity_sold",
+        "total_quantity_log1p_statcov_target_quantity_sold",
+        "total_revenue_log1p_statcov_target_quantity_sold",
+        "avg_unit_price_static_statcov_target_quantity_sold",
+        "mean_daily_quantity_statcov_target_quantity_sold",
+        "demand_day_share_statcov_target_quantity_sold"
+      ]
+    },
+    "xgb_categorical_flag_check": {
+      "estimators_checked": 1,
+      "all_enable_categorical_true": true,
+      "sample_enable_categorical_values": [
+        true
+      ]
+    }
+  },
+  "static_ablation_summary": [
+    {
+      "model": "with_static",
+      "products": 50,
+      "mean_mae": 29.735053845326107,
+      "median_mae": 25.06231478763123,
+      "mean_smape": 106.5232977573356,
+      "median_smape": 105.61652045512795
+    },
+    {
+      "model": "without_static",
+      "products": 50,
+      "mean_mae": 29.381999338691436,
+      "median_mae": 25.024912236010035,
+      "mean_smape": 106.7312894187058,
+      "median_smape": 106.00902837546056
+    }
+  ],
+  "static_ablation_decision": {
+    "mean_mae_delta_with_minus_without": 0.3530545066346725,
+    "median_mae_delta_with_minus_without": 0.20833930795391487,
+    "share_products_static_better": 0.4,
+    "static_importance_share": 0.0,
+    "static_present_in_feature_matrix": true
+  }
+}
