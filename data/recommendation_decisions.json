@@ -1,0 +1,46 @@
+[
+  {
+    "StockCode": "22197",
+    "product_name": "Popcorn Holder",
+    "current_price": 1.3847826086956525,
+    "suggested_price": 1.4955652173913048,
+    "risk_level": "Medium",
+    "confidence": 0.8582840283901348,
+    "timestamp": "2026-05-19T06:26:49.864365Z",
+    "user_action": "approve",
+    "note": "Approve recorded from Scenario Analysis."
+  },
+  {
+    "StockCode": "22197",
+    "product_name": "Popcorn Holder",
+    "current_price": 1.3847826086956525,
+    "suggested_price": 1.4955652173913048,
+    "risk_level": "Medium",
+    "confidence": 0.8582840283901348,
+    "timestamp": "2026-05-19T06:33:38.555940Z",
+    "user_action": "apply",
+    "note": "Apply recorded from Scenario Analysis."
+  },
+  {
+    "StockCode": "22086",
+    "product_name": "Paper Chain Kit 50'S Christmas ",
+    "current_price": 5.192105263157894,
+    "suggested_price": 4.88057894736842,
+    "risk_level": "High",
+    "confidence": 0.6842456790459766,
+    "timestamp": "2026-05-19T08:39:47.235254Z",
+    "user_action": "approve",
+    "note": "Approve recorded from AI Recommendations Center."
+  },
+  {
+    "StockCode": "23843",
+    "product_name": "Paper Craft , Little Birdie",
+    "current_price": 2.08,
+    "suggested_price": 2.2256,
+    "risk_level": "High",
+    "confidence": 0.6932496469579409,
+    "timestamp": "2026-05-19T09:11:51.622891Z",
+    "user_action": "approve",
+    "note": "Approve recorded from AI Recommendations Center."
+  }
+]

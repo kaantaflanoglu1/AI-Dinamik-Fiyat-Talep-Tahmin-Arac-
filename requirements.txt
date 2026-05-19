@@ -4,7 +4,7 @@ scikit-learn
 xgboost
 streamlit
 plotly
-google-generativeai
+google-genai
 python-dotenv
 joblib
 openpyxl
