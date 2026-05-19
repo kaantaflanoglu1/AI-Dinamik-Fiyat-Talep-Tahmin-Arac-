@@ -13,6 +13,7 @@ DAILY_TOTALS_PATH = Path("data/processed/online_retail_daily_timeseries.csv")
 ROUTING_PATH = Path("reports/global_active180_routing_decisions.csv")
 VALIDATION_PATH = Path("reports/global_active180_routed_validation_metrics.csv")
 FEATURE_GROUP_PATH = Path("reports/global_active180_feature_group_importance.csv")
+THREE_FORECASTS_PATH = Path("reports/global_active180_q90_spike_leakage_safe_three_forecasts_with_original_residuals.csv")
 
 SERVICE_STOCK_CODES = {"POST", "DOT", "M", "C2", "BANK CHARGES", "AMAZONFEE"}
 
@@ -137,6 +138,50 @@ def load_feature_group_importance(root: Path) -> pd.DataFrame:
     if not path.exists():
         return pd.DataFrame(columns=["feature_group", "total_importance", "importance_share", "features_used"])
     return pd.read_csv(path)
+
+
+def load_three_forecasts(root: Path) -> pd.DataFrame:
+    columns = [
+        "StockCode",
+        "description",
+        "forecast_date",
+        "forecast_day",
+        "expected_forecast",
+        "high_demand_forecast",
+        "simulated_volatile_demand",
+        "residual_sim_q10",
+        "residual_sim_q50",
+        "residual_sim_q90",
+        "residual_count",
+        "residual_source",
+        "scenario",
+    ]
+    path = root / THREE_FORECASTS_PATH
+    if not path.exists():
+        return pd.DataFrame(columns=columns)
+
+    df = pd.read_csv(path)
+    for col in columns:
+        if col not in df.columns:
+            df[col] = np.nan
+    df["StockCode"] = df["StockCode"].astype(str)
+    df["forecast_date"] = pd.to_datetime(df["forecast_date"], errors="coerce")
+    numeric_cols = [
+        "forecast_day",
+        "expected_forecast",
+        "high_demand_forecast",
+        "simulated_volatile_demand",
+        "residual_sim_q10",
+        "residual_sim_q50",
+        "residual_sim_q90",
+        "residual_count",
+    ]
+    for col in numeric_cols:
+        df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
+    text_cols = ["description", "residual_source", "scenario"]
+    for col in text_cols:
+        df[col] = df[col].fillna("").astype(str)
+    return df[columns].dropna(subset=["forecast_date"]).sort_values(["StockCode", "forecast_date"]).reset_index(drop=True)
 
 
 def _recent_group(product_daily: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
@@ -499,7 +544,8 @@ def scenario_forecast(
     row: pd.Series,
     price_adjustment_pct: float,
     horizon: int = 30,
-) -> tuple[pd.DataFrame, dict[str, float]]:
+    forecast_scenarios: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, dict[str, object]]:
     product_history = product_daily[product_daily["StockCode"].eq(str(row["StockCode"]))].sort_values("date").copy()
     last_date = product_history["date"].max()
     recent = product_history.tail(120).copy()
@@ -508,6 +554,130 @@ def scenario_forecast(
 
     metrics = _scenario_metrics_for_row(row, price_adjustment_pct / 100.0)
     demand_multiplier = metrics["predicted_demand_30"] / metrics["baseline_demand_30"] if metrics["baseline_demand_30"] else 1.0
+    current_price = float(row["current_price"])
+    scenario_price = float(metrics["suggested_price"])
+    unit_cost = float(row["unit_cost"])
+
+    history_rows = recent[["date", "quantity_sold"]].rename(columns={"quantity_sold": "actual_demand"})
+    forecast_columns = [
+        "baseline_forecast",
+        "scenario_forecast",
+        "lower_bound",
+        "upper_bound",
+        "expected_forecast",
+        "high_demand_forecast",
+        "simulated_volatile_demand",
+        "residual_sim_q10",
+        "residual_sim_q50",
+        "residual_sim_q90",
+        "expected_revenue",
+        "high_demand_revenue",
+        "simulated_volatile_revenue",
+        "residual_q10_revenue",
+        "residual_q90_revenue",
+        "baseline_expected_revenue",
+    ]
+    for col in forecast_columns:
+        history_rows[col] = np.nan
+    history_rows["kind"] = "Actual"
+
+    product_forecasts = pd.DataFrame()
+    if forecast_scenarios is not None and not forecast_scenarios.empty:
+        product_forecasts = (
+            forecast_scenarios[forecast_scenarios["StockCode"].eq(str(row["StockCode"]))]
+            .sort_values("forecast_date")
+            .head(horizon)
+            .copy()
+        )
+        if len(product_forecasts) < horizon:
+            product_forecasts = pd.DataFrame()
+
+    if not product_forecasts.empty:
+        demand_cols = [
+            "expected_forecast",
+            "high_demand_forecast",
+            "simulated_volatile_demand",
+            "residual_sim_q10",
+            "residual_sim_q50",
+            "residual_sim_q90",
+        ]
+        for col in demand_cols:
+            product_forecasts[col] = pd.to_numeric(product_forecasts[col], errors="coerce").fillna(0.0).clip(lower=0.0)
+
+        base_expected_total = float(product_forecasts["expected_forecast"].sum())
+        forecast_rows = pd.DataFrame(
+            {
+                "date": product_forecasts["forecast_date"],
+                "actual_demand": np.nan,
+                "expected_forecast": product_forecasts["expected_forecast"] * demand_multiplier,
+                "high_demand_forecast": product_forecasts["high_demand_forecast"] * demand_multiplier,
+                "simulated_volatile_demand": product_forecasts["simulated_volatile_demand"] * demand_multiplier,
+                "residual_sim_q10": product_forecasts["residual_sim_q10"] * demand_multiplier,
+                "residual_sim_q50": product_forecasts["residual_sim_q50"] * demand_multiplier,
+                "residual_sim_q90": product_forecasts["residual_sim_q90"] * demand_multiplier,
+                "kind": "Forecast",
+            }
+        )
+        forecast_rows["baseline_forecast"] = product_forecasts["expected_forecast"]
+        forecast_rows["scenario_forecast"] = forecast_rows["expected_forecast"]
+        forecast_rows["lower_bound"] = forecast_rows["residual_sim_q10"]
+        forecast_rows["upper_bound"] = forecast_rows["residual_sim_q90"]
+        forecast_rows["expected_revenue"] = forecast_rows["expected_forecast"] * scenario_price
+        forecast_rows["high_demand_revenue"] = forecast_rows["high_demand_forecast"] * scenario_price
+        forecast_rows["simulated_volatile_revenue"] = forecast_rows["simulated_volatile_demand"] * scenario_price
+        forecast_rows["residual_q10_revenue"] = forecast_rows["residual_sim_q10"] * scenario_price
+        forecast_rows["residual_q90_revenue"] = forecast_rows["residual_sim_q90"] * scenario_price
+        forecast_rows["baseline_expected_revenue"] = product_forecasts["expected_forecast"] * current_price
+
+        expected_total = float(forecast_rows["expected_forecast"].sum())
+        high_total = float(forecast_rows["high_demand_forecast"].sum())
+        volatile_total = float(forecast_rows["simulated_volatile_demand"].sum())
+        q10_total = float(forecast_rows["residual_sim_q10"].sum())
+        q90_total = float(forecast_rows["residual_sim_q90"].sum())
+        baseline_revenue = current_price * base_expected_total
+        expected_revenue = float(forecast_rows["expected_revenue"].sum())
+        baseline_margin = max(current_price - unit_cost, 0.0) * base_expected_total
+        expected_margin = max(scenario_price - unit_cost, 0.0) * expected_total
+
+        residual_source = str(product_forecasts["residual_source"].dropna().iloc[0]) if product_forecasts["residual_source"].notna().any() else "unknown"
+        residual_count = int(float(product_forecasts["residual_count"].max())) if "residual_count" in product_forecasts else 0
+        metrics.update(
+            {
+                "baseline_demand_30": base_expected_total,
+                "predicted_demand_30": expected_total,
+                "expected_demand_30": expected_total,
+                "high_demand_30": high_total,
+                "simulated_volatile_demand_30": volatile_total,
+                "residual_q10_demand_30": q10_total,
+                "residual_q50_demand_30": float(forecast_rows["residual_sim_q50"].sum()),
+                "residual_q90_demand_30": q90_total,
+                "baseline_revenue_30": baseline_revenue,
+                "expected_revenue_30": expected_revenue,
+                "high_demand_revenue_30": float(forecast_rows["high_demand_revenue"].sum()),
+                "simulated_volatile_revenue_30": float(forecast_rows["simulated_volatile_revenue"].sum()),
+                "residual_q10_revenue_30": float(forecast_rows["residual_q10_revenue"].sum()),
+                "residual_q90_revenue_30": float(forecast_rows["residual_q90_revenue"].sum()),
+                "baseline_margin_30": baseline_margin,
+                "expected_margin_30": expected_margin,
+                "revenue_lift_30": expected_revenue - baseline_revenue,
+                "margin_lift_30": expected_margin - baseline_margin,
+                "demand_change_pct": (expected_total - base_expected_total) / base_expected_total if base_expected_total else 0.0,
+                "forecast_data_source": "model_artifact",
+                "residual_source": residual_source,
+                "residual_count": residual_count,
+                "expected_peak_daily_demand": float(forecast_rows["expected_forecast"].max()),
+                "high_demand_peak_daily_demand": float(forecast_rows["high_demand_forecast"].max()),
+                "simulated_volatile_peak_daily_demand": float(forecast_rows["simulated_volatile_demand"].max()),
+                "residual_q90_peak_daily_demand": float(forecast_rows["residual_sim_q90"].max()),
+                "high_demand_gap_pct": (high_total - expected_total) / expected_total if expected_total else 0.0,
+                "volatile_gap_pct": (volatile_total - expected_total) / expected_total if expected_total else 0.0,
+                "uncertainty_range_width_pct": (q90_total - q10_total) / expected_total if expected_total else 0.0,
+            }
+        )
+
+        forecast = pd.concat([history_rows, forecast_rows], ignore_index=True, sort=False)
+        return forecast, metrics
+
     confidence_width = 0.16 + (1.0 - float(row["confidence"])) * 0.20
 
     future_rows = []
@@ -517,25 +687,79 @@ def scenario_forecast(
             base = baseline_mean
         baseline = base * (1.0 + 0.03 * math.sin(step / 4.0))
         forecast = baseline * demand_multiplier
+        q10 = forecast * (1.0 - confidence_width)
+        q90 = forecast * (1.0 + confidence_width)
+        high = q90
+        volatile = max(forecast * (1.0 + 0.18 * math.sin(step * 1.7)), 0.0)
         future_rows.append(
             {
                 "date": future_date,
                 "actual_demand": np.nan,
                 "baseline_forecast": baseline,
                 "scenario_forecast": forecast,
-                "lower_bound": forecast * (1.0 - confidence_width),
-                "upper_bound": forecast * (1.0 + confidence_width),
+                "lower_bound": q10,
+                "upper_bound": q90,
+                "expected_forecast": forecast,
+                "high_demand_forecast": high,
+                "simulated_volatile_demand": volatile,
+                "residual_sim_q10": q10,
+                "residual_sim_q50": forecast,
+                "residual_sim_q90": q90,
+                "expected_revenue": forecast * scenario_price,
+                "high_demand_revenue": high * scenario_price,
+                "simulated_volatile_revenue": volatile * scenario_price,
+                "residual_q10_revenue": q10 * scenario_price,
+                "residual_q90_revenue": q90 * scenario_price,
+                "baseline_expected_revenue": baseline * current_price,
                 "kind": "Forecast",
             }
         )
 
-    history_rows = recent[["date", "quantity_sold"]].rename(columns={"quantity_sold": "actual_demand"})
-    history_rows["baseline_forecast"] = np.nan
-    history_rows["scenario_forecast"] = np.nan
-    history_rows["lower_bound"] = np.nan
-    history_rows["upper_bound"] = np.nan
-    history_rows["kind"] = "Actual"
-    forecast = pd.concat([history_rows, pd.DataFrame(future_rows)], ignore_index=True, sort=False)
+    forecast_rows = pd.DataFrame(future_rows)
+    base_expected_total = float(forecast_rows["baseline_forecast"].sum())
+    expected_total = float(forecast_rows["expected_forecast"].sum())
+    high_total = float(forecast_rows["high_demand_forecast"].sum())
+    volatile_total = float(forecast_rows["simulated_volatile_demand"].sum())
+    q10_total = float(forecast_rows["residual_sim_q10"].sum())
+    q90_total = float(forecast_rows["residual_sim_q90"].sum())
+    baseline_revenue = current_price * base_expected_total
+    expected_revenue = float(forecast_rows["expected_revenue"].sum())
+    baseline_margin = max(current_price - unit_cost, 0.0) * base_expected_total
+    expected_margin = max(scenario_price - unit_cost, 0.0) * expected_total
+    metrics.update(
+        {
+            "baseline_demand_30": base_expected_total,
+            "predicted_demand_30": expected_total,
+            "expected_demand_30": expected_total,
+            "high_demand_30": high_total,
+            "simulated_volatile_demand_30": volatile_total,
+            "residual_q10_demand_30": q10_total,
+            "residual_q50_demand_30": expected_total,
+            "residual_q90_demand_30": q90_total,
+            "baseline_revenue_30": baseline_revenue,
+            "expected_revenue_30": expected_revenue,
+            "high_demand_revenue_30": float(forecast_rows["high_demand_revenue"].sum()),
+            "simulated_volatile_revenue_30": float(forecast_rows["simulated_volatile_revenue"].sum()),
+            "residual_q10_revenue_30": float(forecast_rows["residual_q10_revenue"].sum()),
+            "residual_q90_revenue_30": float(forecast_rows["residual_q90_revenue"].sum()),
+            "baseline_margin_30": baseline_margin,
+            "expected_margin_30": expected_margin,
+            "revenue_lift_30": expected_revenue - baseline_revenue,
+            "margin_lift_30": expected_margin - baseline_margin,
+            "demand_change_pct": (expected_total - base_expected_total) / base_expected_total if base_expected_total else 0.0,
+            "forecast_data_source": "synthetic_fallback",
+            "residual_source": "synthetic_confidence_band",
+            "residual_count": 0,
+            "expected_peak_daily_demand": float(forecast_rows["expected_forecast"].max()),
+            "high_demand_peak_daily_demand": float(forecast_rows["high_demand_forecast"].max()),
+            "simulated_volatile_peak_daily_demand": float(forecast_rows["simulated_volatile_demand"].max()),
+            "residual_q90_peak_daily_demand": float(forecast_rows["residual_sim_q90"].max()),
+            "high_demand_gap_pct": (high_total - expected_total) / expected_total if expected_total else 0.0,
+            "volatile_gap_pct": (volatile_total - expected_total) / expected_total if expected_total else 0.0,
+            "uncertainty_range_width_pct": (q90_total - q10_total) / expected_total if expected_total else 0.0,
+        }
+    )
+    forecast = pd.concat([history_rows, forecast_rows], ignore_index=True, sort=False)
     return forecast, metrics
 
 
@@ -544,6 +768,7 @@ def build_dashboard_context(root: Path) -> dict[str, object]:
     daily_totals = load_daily_totals(root)
     route_metrics = load_route_metrics(root)
     feature_groups = load_feature_group_importance(root)
+    three_forecasts = load_three_forecasts(root)
     catalog = build_catalog(product_daily, route_metrics)
     opportunities = build_opportunities(catalog)
     category_summary = build_category_summary(catalog)
@@ -555,6 +780,7 @@ def build_dashboard_context(root: Path) -> dict[str, object]:
         "daily_totals": daily_totals,
         "route_metrics": route_metrics,
         "feature_groups": feature_groups,
+        "three_forecasts": three_forecasts,
         "catalog": catalog,
         "opportunities": opportunities,
         "category_summary": category_summary,

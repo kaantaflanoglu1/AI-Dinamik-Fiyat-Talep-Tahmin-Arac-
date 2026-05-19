@@ -1,0 +1,6 @@
+feature_group,total_importance,importance_share,features_used
+calendar_future_covariates,2108766.0986938477,0.4569168824728114,8
+discount_future_covariates,1305120.9888000488,0.282787082845136,3
+rolling_sales_past_covariates,670072.5104980469,0.14518795741127258,2
+target_lags,408235.34045410156,0.08845439007723511,1
+price_past_covariates,123012.28979492188,0.02665368719354485,1

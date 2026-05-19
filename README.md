@@ -1,56 +1,177 @@
-# AI Dynamic Pricing and Demand Forecasting Tool
+# AI Dinamik Fiyatlandırma ve Talep Tahmin Aracı
 
-This project is a prototype for an AI-assisted dynamic pricing dashboard. The goal is to compare candidate ecommerce datasets, prepare a clean demand time series, train a forecasting/regression model, and later expose price/promotion simulations through Streamlit with Gemini-powered business recommendations.
+Bu proje, perakende/e-ticaret ürünleri için dinamik fiyatlandırma fırsatlarını, talep senaryolarını ve yöneticiye dönük AI açıklamalarını tek bir Streamlit dashboard içinde gösteren bir demo karar destek sistemidir.
 
-## Current Data Sources
+Uygulama gerçek bir fiyatı değiştirmez, stok sistemine bağlanmaz ve canlı maliyet/rekabet verisi çekmez. Amaç; işlenmiş satış verileri, eğitim çıktıları, türetilmiş demo maliyet/marj/elasticity sinyalleri ve Gemini tabanlı açıklama katmanı ile jüriye uçtan uca çalışan bir fiyatlandırma analitiği akışı göstermektir.
 
-- `ecommerce_dataset.csv`: a compact, model-shaped CSV with normalized pricing, discount, promotion, stock, calendar-like, and target fields.
-- `online_retail_II.xlsx`: a two-sheet invoice-line workbook. The preprocessing script converts it to `data/raw/online_retail_II.csv`.
-- `olist_Brazillian_db/`: the Brazilian Olist marketplace database as multiple related CSV tables.
+## Ana Özellikler
 
-## Project Layout
+- Çok sayfalı Streamlit dashboard:
+  - Overview
+  - Product Pricing
+  - Scenario Analysis
+  - AI Recommendations
+- Ürün bazlı fiyat fırsatı kuyruğu.
+- Kategori performansı, gelir trendi, talep trendi ve fiyat elasticitesi görselleştirmeleri.
+- Ürün bazlı fiyat senaryosu simülasyonu.
+- Expected / high-demand / volatile forecast yolları ve q10-q90 belirsizlik aralığı.
+- Gemini ile yapılandırılmış öneri açıklamaları.
+- Overview içinde merkezi dashboard asistanı:
+  - Uygulamayı nasıl kullanacağını açıklar.
+  - Ürün anahtar kelimesiyle arama yapar.
+  - Kategori özetler.
+  - Price elasticity, confidence, risk ve guardrail gibi metrikleri açıklar.
+  - Günlük gelir trendini yorumlar.
+- Manager karar kaydı:
+  - approve
+  - reject
+  - schedule
+  - apply
+- Gemini devre dışıysa, API anahtarı yoksa veya model hata verirse deterministik lokal fallback açıklaması.
+
+## Proje Mimarisi
 
 ```text
-data/
-  raw/
-  processed/
-models/
-notebooks/
-  data_preprocessing_walkthrough.ipynb
-  train_model.ipynb
-reports/
-  figures/
-scripts/
-  preprocess_datasets.py
 app.py
-requirements.txt
+src/
+  dashboard_data.py        Veri okuma, katalog üretimi, fırsat ve senaryo hesapları
+  gemini_agent.py          Fiyat önerileri için Gemini JSON açıklama katmanı
+  dashboard_assistant.py   Overview içindeki genel LLM dashboard asistanı
+  decision_store.py        Manager kararlarını JSON dosyasına kaydeder
+data/
+  processed/               Dashboard runtime için işlenmiş CSV dosyaları
+  recommendation_decisions.json
+reports/                   Model eğitim/validasyon ve forecast raporları
+models/                    Eğitim metadata dosyaları ve isteğe bağlı model pkl dosyaları
+notebooks/                 Ön işleme ve model eğitim notebookları
+scripts/
+  preprocess_datasets.py   Ham veriden işlenmiş veri üretme scripti
 ```
 
-## Preprocessing
+## Veri ve Model Akışı
 
-Open and run this notebook if you want to follow the preprocessing step by step:
+Dashboard runtime tarafında ana veri akışı şu şekildedir:
+
+1. `src/dashboard_data.py`, `data/processed/online_retail_daily_product_features.csv` dosyasından ürün bazlı günlük satış özelliklerini okur.
+2. `data/processed/online_retail_daily_timeseries.csv` dosyasından toplam günlük gelir/talep trendini okur.
+3. `reports/global_active180_routing_decisions.csv`, `reports/global_active180_routed_validation_metrics.csv` ve `reports/global_active180_feature_group_importance.csv` dosyalarından model yönlendirme, validasyon ve feature importance sinyallerini alır.
+4. `reports/global_active180_q90_spike_leakage_safe_three_forecasts_with_original_residuals.csv` varsa Scenario Analysis içinde expected, high-demand ve volatile forecast yolları kullanılır.
+5. Kategori, demo unit cost, margin guardrail, elasticity, confidence, risk level ve fırsat skorları `src/dashboard_data.py` içinde deterministik olarak türetilir.
+6. Streamlit arayüzü bu verilerden Overview, Product Pricing, Scenario Analysis ve AI Recommendations sayfalarını oluşturur.
+7. Gemini yalnızca açıklama ve öneri metni üretir. Simülasyon matematiği, risk sınıflandırması, guardrail kontrolü ve manager karar kaydı dashboard tarafında kalır.
+
+Önemli not: Streamlit uygulaması `.pkl` model ağırlıklarını canlı olarak yükleyip yeniden tahmin üretmez. Dashboard, eğitim sürecinden export edilmiş CSV/metadata/forecast artifact dosyalarını kullanır. `.pkl` dosyaları model eğitim çıktısı ve audit artifact olarak saklanabilir; canlı dashboard çalışması için zorunlu değildir.
+
+## Gemini Entegrasyonu
+
+İki ayrı Gemini katmanı vardır:
+
+1. `src/gemini_agent.py`
+   - Product Pricing, Scenario Analysis ve AI Recommendations sayfalarında kullanılır.
+   - Yapılandırılmış JSON döndürür:
+     - summary
+     - recommended_action
+     - confidence_explanation
+     - reasoning
+     - key_risks
+     - guardrail_checks
+     - manager_note
+   - Gemini fiyat değişikliğini uygulamaz; yalnızca öneri ve açıklama üretir.
+
+2. `src/dashboard_assistant.py`
+   - Overview sayfasındaki merkezi LLM asistanıdır.
+   - Soruya göre kompakt veri bağlamı hazırlar:
+     - ürün arama
+     - kategori özeti
+     - metrik açıklaması
+     - günlük gelir trendi
+     - uygulama kullanım rehberi
+     - manager attention / opportunity queue özeti
+   - Tüm veri çerçevesini Gemini'ye göndermek yerine sadece ilgili küçük özet payload gönderilir.
+
+Örnek `.env`:
+
+```env
+GEMINI_API_KEY="your_key_here"
+GEMINI_MODEL="gemini-2.5-flash"
+GEMINI_FALLBACK_MODELS="gemini-2.5-flash-lite,gemini-3-flash-preview"
+GEMINI_TIMEOUT_SECONDS="60"
+GEMINI_RETRY_ATTEMPTS="3"
+GEMINI_RETRY_BACKOFF_SECONDS="2"
+ENABLE_GEMINI="true"
+```
+
+`.env` dosyasını GitHub'a göndermeyin. `.env.example` sadece placeholder değerler içermelidir.
+
+## Kurulum
+
+Önerilen ortam, VS Code içinde kullanılan `VScodeEnv` conda environment'ıdır. Genel kurulum:
+
+```powershell
+pip install -r requirements.txt
+```
+
+## Uygulamayı Çalıştırma
+
+Port 8501 doluysa 8502 kullanabilirsiniz:
+
+```powershell
+streamlit run app.py --server.port 8501
+```
+
+Tarayıcı:
 
 ```text
-notebooks/data_preprocessing_walkthrough.ipynb
+http://localhost:8502
 ```
 
-Or run the same preprocessing as a script:
+Health check:
 
-```bash
+```text
+http://localhost:8502/_stcore/health
+```
+
+Beklenen yanıt:
+
+```text
+ok
+```
+
+## Veri Üretimi
+
+Eğer `data/processed/` ve gerekli `reports/*.csv` dosyaları repoda yoksa, ham veriden yeniden üretmek gerekir:
+
+```powershell
 py -3 scripts/preprocess_datasets.py
 ```
 
-Outputs include:
+Model eğitim ve forecast artifact üretimi için:
 
-- `data/raw/online_retail_II.csv`
-- `data/processed/*_daily_timeseries.csv`
-- `reports/dataset_overview.csv`
-- `reports/dataset_schema.csv`
-- `reports/dataset_scorecard.csv`
-- `reports/baseline_timeseries_tests.csv`
-- `reports/dataset_selection_report.md`
-- `reports/figures/*.png`
+```text
+notebooks/train_model.ipynb
+notebooks/train_model copy.ipynb
+```
 
-## Environment Notes
+Bu notebooklar eğitim, routing, validasyon, feature importance ve forecast CSV artifact dosyalarını üretmek için kullanılır.
 
-Use the `VScodeEnv` kernel in VS Code for notebooks. The app/modeling phase needs the packages listed in `requirements.txt`, including xgboost, streamlit, plotly, google-generativeai, and u8darts.
+## Doğrulama Komutları
+
+Syntax kontrolü:
+
+```powershell
+py -3 -m py_compile app.py src\dashboard_data.py src\gemini_agent.py src\dashboard_assistant.py src\decision_store.py
+```
+
+Dashboard context smoke test:
+
+```powershell
+py -3 -c "from pathlib import Path; from src.dashboard_data import build_dashboard_context; c=build_dashboard_context(Path('.')); print(len(c['catalog']), len(c['opportunities']))"
+```
+
+Dashboard assistant fallback smoke test:
+
+```powershell
+$env:ENABLE_GEMINI='false'
+py -3 -c "from pathlib import Path; from src.dashboard_data import build_dashboard_context; from src.dashboard_assistant import answer_dashboard_question; c=build_dashboard_context(Path('.')); r=answer_dashboard_question('Find doormat products and summarize them', c, Path('.')); print(r['intent'], r['fallback_used'], bool(r['assistant']['answer']))"
+```
+

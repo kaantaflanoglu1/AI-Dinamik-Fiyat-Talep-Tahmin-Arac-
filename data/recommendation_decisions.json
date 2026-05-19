@@ -42,5 +42,38 @@
     "timestamp": "2026-05-19T09:11:51.622891Z",
     "user_action": "approve",
     "note": "Approve recorded from AI Recommendations Center."
+  },
+  {
+    "StockCode": "23843",
+    "product_name": "Paper Craft , Little Birdie",
+    "current_price": 2.08,
+    "suggested_price": 2.2256,
+    "risk_level": "High",
+    "confidence": 0.6932496469579409,
+    "timestamp": "2026-05-19T12:22:55.011738Z",
+    "user_action": "schedule",
+    "note": "Review selected from Product Pricing opportunity queue."
+  },
+  {
+    "StockCode": "22197",
+    "product_name": "Popcorn Holder",
+    "current_price": 1.3847826086956525,
+    "suggested_price": 1.4678695652173916,
+    "risk_level": "Medium",
+    "confidence": 0.8582840283901348,
+    "timestamp": "2026-05-19T12:25:13.564119Z",
+    "user_action": "approve",
+    "note": "Approve recorded from Scenario Analysis."
+  },
+  {
+    "StockCode": "21754",
+    "product_name": "Home Building Block Word",
+    "current_price": 11.63,
+    "suggested_price": 12.560400000000001,
+    "risk_level": "Medium",
+    "confidence": 0.8112857473278059,
+    "timestamp": "2026-05-19T15:27:24.004600Z",
+    "user_action": "approve",
+    "note": "Approve recorded from Scenario Analysis."
   }
 ]

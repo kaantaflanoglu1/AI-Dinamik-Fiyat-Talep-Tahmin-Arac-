@@ -128,6 +128,28 @@ def local_fallback_recommendation(payload: Mapping[str, Any]) -> dict[str, Any]:
     price_change = _coerce_float(payload.get("price_change_pct"))
     demand_change = _coerce_float(payload.get("demand_change_pct"))
     elasticity = _coerce_float(payload.get("elasticity"))
+    forecast_scenarios = payload.get("forecast_scenarios")
+    scenario_payload = forecast_scenarios if isinstance(forecast_scenarios, Mapping) else {}
+
+    def scenario_value(name: str, field: str) -> float:
+        item = scenario_payload.get(name, {})
+        if not isinstance(item, Mapping):
+            return 0.0
+        return _coerce_float(item.get(field))
+
+    expected_demand = scenario_value("expected_forecast", "demand_30")
+    expected_revenue = scenario_value("expected_forecast", "revenue_30")
+    expected_peak = scenario_value("expected_forecast", "peak_daily_demand")
+    high_demand = scenario_value("high_demand_forecast", "demand_30")
+    high_revenue = scenario_value("high_demand_forecast", "revenue_30")
+    high_peak = scenario_value("high_demand_forecast", "peak_daily_demand")
+    volatile_demand = scenario_value("simulated_volatile_demand", "demand_30")
+    volatile_revenue = scenario_value("simulated_volatile_demand", "revenue_30")
+    volatile_peak = scenario_value("simulated_volatile_demand", "peak_daily_demand")
+    q10_demand = scenario_value("typical_volatile_uncertainty_range", "q10_demand_30")
+    q90_demand = scenario_value("typical_volatile_uncertainty_range", "q90_demand_30")
+    q10_revenue = scenario_value("typical_volatile_uncertainty_range", "q10_revenue_30")
+    q90_revenue = scenario_value("typical_volatile_uncertainty_range", "q90_revenue_30")
 
     margin_status, margin_detail = _margin_status(payload)
     risk_status, risk_detail = _risk_status(risk_level)
@@ -161,6 +183,16 @@ def local_fallback_recommendation(payload: Mapping[str, Any]) -> dict[str, Any]:
         revenue_detail,
         f"Expected 30-day margin lift is ${margin_lift:,.0f} in the provided simulation payload.",
     ]
+    if expected_demand > 0:
+        reasoning.append(
+            f"Forecast scenarios show {expected_demand:,.0f} expected units, "
+            f"{high_demand:,.0f} units in the high-demand planning case, and "
+            f"{volatile_demand:,.0f} units in one residual-simulated path."
+        )
+        reasoning.append(
+            f"At the selected price, scenario revenues are ${expected_revenue:,.0f} expected, "
+            f"${high_revenue:,.0f} high-demand, and ${volatile_revenue:,.0f} volatile-path."
+        )
 
     key_risks: list[str] = []
     if risk_level == "High":
@@ -171,8 +203,24 @@ def local_fallback_recommendation(payload: Mapping[str, Any]) -> dict[str, Any]:
         key_risks.append(margin_detail)
     if demand_change < -0.10:
         key_risks.append("Demand decline is material in the scenario output.")
+    if expected_demand > 0 and high_demand > expected_demand * 1.5:
+        key_risks.append("The high-demand planning scenario is much higher than expected demand, so capacity and stock readiness should be checked.")
+    if expected_peak > 0 and volatile_peak > expected_peak * 1.75:
+        key_risks.append("The residual-simulated path contains a daily spike well above the expected peak.")
+    if expected_demand > 0 and q90_demand > expected_demand * 1.5:
+        key_risks.append("The upper volatile range is materially above expected demand, so the price move should be stress-tested.")
     if not key_risks:
         key_risks.append("No major guardrail breach is visible in the provided demo payload.")
+
+    if expected_demand <= 0:
+        scenario_status = "warning"
+        scenario_detail = "Forecast scenario data was not available in the payload."
+    elif high_demand > expected_demand * 1.8 or q90_demand > expected_demand * 1.8:
+        scenario_status = "warning"
+        scenario_detail = "High-demand or upper volatile demand is substantially above the expected forecast."
+    else:
+        scenario_status = "pass"
+        scenario_detail = "Demand scenarios are present and do not show an extreme gap versus expected demand."
 
     return {
         "summary": summary,
@@ -185,6 +233,7 @@ def local_fallback_recommendation(payload: Mapping[str, Any]) -> dict[str, Any]:
             {"name": "Margin guardrail", "status": margin_status, "detail": margin_detail},
             {"name": "Confidence threshold", "status": confidence_status, "detail": confidence_detail},
             {"name": "Revenue lift", "status": revenue_status, "detail": revenue_detail},
+            {"name": "Forecast scenarios", "status": scenario_status, "detail": scenario_detail},
         ],
         "manager_note": (
             "This recommendation is explanatory only. Validate business rules, approval state, and audit requirements before changing price."
@@ -213,6 +262,10 @@ def _schema_prompt(payload: Mapping[str, Any]) -> str:
         "Do not invent competitor prices, stock levels, brands, images, inventory, costs, or external market facts. "
         "Mention when values are derived demo estimates. Be concise and executive-facing. "
         "The agent must not approve, reject, schedule, apply, or execute price changes; it only recommends an action. "
+        "When forecast_scenarios is present, explicitly compare expected/base demand, high-demand planning demand, "
+        "the simulated volatile realization, and the typical volatile q10-q90 range. "
+        "Use those values to explain whether the manager should prepare for spikes, stress-test inventory or capacity, "
+        "or keep the pricing move conservative. "
         "Business rules: if risk_level is High, never recommend auto-apply or approve. "
         "If the margin guardrail fails, recommend reject or review. "
         "If confidence is below 70%, recommend review or monitor. "

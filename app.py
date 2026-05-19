@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
+NAV_PAGES = ["Overview", "Product Pricing", "Scenario Analysis", "AI Recommendations"]
 
 
 def load_dependencies():
@@ -18,6 +19,7 @@ def load_dependencies():
             scenario_risk_level,
             scenario_forecast,
         )
+        from src.dashboard_assistant import RECOMMENDED_DASHBOARD_PROMPTS, answer_dashboard_question
         from src.decision_store import read_decisions, record_decision
         from src.gemini_agent import generate_recommendation
     except ImportError as exc:
@@ -28,10 +30,12 @@ def load_dependencies():
     return {
         "go": go,
         "st": st,
+        "answer_dashboard_question": answer_dashboard_question,
         "build_dashboard_context": build_dashboard_context,
         "generate_recommendation": generate_recommendation,
         "price_curve_for_product": price_curve_for_product,
         "read_decisions": read_decisions,
+        "recommended_dashboard_prompts": RECOMMENDED_DASHBOARD_PROMPTS,
         "record_decision": record_decision,
         "scenario_risk_level": scenario_risk_level,
         "scenario_forecast": scenario_forecast,
@@ -82,10 +86,6 @@ def apply_theme(st) -> None:
             --soft-green: #eaf8f1;
             --soft-orange: #fff2e8;
         }
-        header[data-testid="stHeader"],
-        div[data-testid="stHeader"],
-        div[data-testid="stAppHeader"],
-        .stAppHeader,
         div[data-testid="stToolbar"],
         div[data-testid="stToolbarActions"],
         div[data-testid="stDecoration"],
@@ -97,6 +97,51 @@ def apply_theme(st) -> None:
             min-height: 0;
             display: none;
         }
+        header[data-testid="stHeader"],
+        div[data-testid="stHeader"],
+        div[data-testid="stAppHeader"],
+        .stAppHeader {
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            height: 3rem !important;
+            min-height: 3rem !important;
+            display: block !important;
+            visibility: visible !important;
+        }
+        header[data-testid="stHeader"] *,
+        div[data-testid="stHeader"] *,
+        div[data-testid="stAppHeader"] *,
+        .stAppHeader * {
+            color: #0f67ff !important;
+            fill: #0f67ff !important;
+        }
+        div[data-testid="collapsedControl"],
+        button[data-testid="collapsedControl"],
+        div[data-testid="stSidebarCollapsedControl"],
+        button[data-testid="stSidebarCollapsedControl"] {
+            visibility: visible !important;
+            display: flex !important;
+            position: fixed !important;
+            top: 0.65rem !important;
+            left: 0.65rem !important;
+            z-index: 999999 !important;
+            background: #ffffff !important;
+            border: 1px solid #c9d8ef !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 14px rgba(35, 50, 88, 0.12) !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+        div[data-testid="collapsedControl"] button,
+        div[data-testid="collapsedControl"] svg,
+        button[data-testid="collapsedControl"] svg,
+        div[data-testid="stSidebarCollapsedControl"] button,
+        div[data-testid="stSidebarCollapsedControl"] svg,
+        button[data-testid="stSidebarCollapsedControl"] svg {
+            color: #0f67ff !important;
+            fill: #0f67ff !important;
+        }
         .stApp {
             background:
                 radial-gradient(circle at top left, rgba(15, 103, 255, 0.045), transparent 32rem),
@@ -105,7 +150,7 @@ def apply_theme(st) -> None:
         }
         .block-container {
             max-width: 1480px;
-            padding-top: 0.75rem;
+            padding-top: 1rem;
             padding-bottom: 2rem;
         }
         section[data-testid="stSidebar"] {
@@ -385,13 +430,46 @@ def apply_theme(st) -> None:
         .guardrail-pass { color: var(--green); font-weight: 800; }
         .guardrail-warning { color: #bd5b00; font-weight: 800; }
         .guardrail-fail { color: var(--red); font-weight: 800; }
+        .top-nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0.9rem;
+            margin-bottom: 0.55rem;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            box-shadow: 0 8px 22px rgba(35, 50, 88, 0.045);
+        }
+        .logo-mark {
+            width: 2.15rem;
+            height: 2.15rem;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            background: linear-gradient(135deg, #0f67ff 0%, #07976d 100%);
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+        .top-nav-title {
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 900;
+            line-height: 1.05;
+        }
+        .top-nav-subtitle {
+            color: var(--muted);
+            font-size: 0.78rem;
+            margin-top: 0.1rem;
+        }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-def title_bar(st, title: str, subtitle: str, pill: str = "Model: XGBoost ready") -> None:
+def title_bar(st, title: str, subtitle: str, pill: str = "Model Artifacts Ready") -> None:
     st.markdown(
         f"""
         <div class="app-title-row">
@@ -521,13 +599,45 @@ def build_opportunity_payload(row: object, catalog_row: object) -> dict[str, obj
 
 def build_scenario_payload(
     product_row: object,
-    scenario_metrics: dict[str, float],
+    scenario_metrics: dict[str, object],
     horizon: int,
     risk_level: str,
+    scenario_frame: object | None = None,
 ) -> dict[str, object]:
     current_price = as_float(row_value(product_row, "current_price"))
     suggested_price = as_float(scenario_metrics.get("suggested_price"))
     unit_cost = as_float(row_value(product_row, "unit_cost"))
+
+    def rounded(value: object) -> float:
+        return round(as_float(value), 3)
+
+    forecast_daily_records: list[dict[str, object]] = []
+    if scenario_frame is not None:
+        try:
+            forecast_rows = scenario_frame[scenario_frame["kind"].eq("Forecast")]
+            for _, forecast_row in forecast_rows.iterrows():
+                date_value = row_value(forecast_row, "date", "")
+                if hasattr(date_value, "date"):
+                    date_text = str(date_value.date())
+                else:
+                    date_text = str(date_value)
+                forecast_daily_records.append(
+                    {
+                        "date": date_text,
+                        "expected_demand": rounded(row_value(forecast_row, "expected_forecast")),
+                        "high_demand": rounded(row_value(forecast_row, "high_demand_forecast")),
+                        "simulated_volatile_demand": rounded(row_value(forecast_row, "simulated_volatile_demand")),
+                        "typical_q10_demand": rounded(row_value(forecast_row, "residual_sim_q10")),
+                        "typical_q90_demand": rounded(row_value(forecast_row, "residual_sim_q90")),
+                        "expected_revenue": rounded(row_value(forecast_row, "expected_revenue")),
+                        "high_demand_revenue": rounded(row_value(forecast_row, "high_demand_revenue")),
+                        "simulated_volatile_revenue": rounded(row_value(forecast_row, "simulated_volatile_revenue")),
+                        "typical_q10_revenue": rounded(row_value(forecast_row, "residual_q10_revenue")),
+                        "typical_q90_revenue": rounded(row_value(forecast_row, "residual_q90_revenue")),
+                    }
+                )
+        except Exception:
+            forecast_daily_records = []
 
     return {
         "context_type": "scenario_analysis",
@@ -555,6 +665,37 @@ def build_scenario_payload(
         "scenario_margin_rate": scenario_margin_rate(suggested_price, unit_cost),
         "unit_cost": unit_cost,
         "derived_demo_estimates": True,
+        "forecast_data_source": str(scenario_metrics.get("forecast_data_source", "synthetic_fallback")),
+        "residual_source": str(scenario_metrics.get("residual_source", "")),
+        "residual_count": int(as_float(scenario_metrics.get("residual_count"))),
+        "forecast_scenarios": {
+            "expected_forecast": {
+                "demand_30": rounded(scenario_metrics.get("expected_demand_30", scenario_metrics.get("predicted_demand_30"))),
+                "revenue_30": rounded(scenario_metrics.get("expected_revenue_30")),
+                "peak_daily_demand": rounded(scenario_metrics.get("expected_peak_daily_demand")),
+            },
+            "high_demand_forecast": {
+                "demand_30": rounded(scenario_metrics.get("high_demand_30")),
+                "revenue_30": rounded(scenario_metrics.get("high_demand_revenue_30")),
+                "peak_daily_demand": rounded(scenario_metrics.get("high_demand_peak_daily_demand")),
+                "gap_vs_expected_pct": rounded(scenario_metrics.get("high_demand_gap_pct")),
+            },
+            "simulated_volatile_demand": {
+                "demand_30": rounded(scenario_metrics.get("simulated_volatile_demand_30")),
+                "revenue_30": rounded(scenario_metrics.get("simulated_volatile_revenue_30")),
+                "peak_daily_demand": rounded(scenario_metrics.get("simulated_volatile_peak_daily_demand")),
+                "gap_vs_expected_pct": rounded(scenario_metrics.get("volatile_gap_pct")),
+            },
+            "typical_volatile_uncertainty_range": {
+                "q10_demand_30": rounded(scenario_metrics.get("residual_q10_demand_30")),
+                "q90_demand_30": rounded(scenario_metrics.get("residual_q90_demand_30")),
+                "q10_revenue_30": rounded(scenario_metrics.get("residual_q10_revenue_30")),
+                "q90_revenue_30": rounded(scenario_metrics.get("residual_q90_revenue_30")),
+                "q90_peak_daily_demand": rounded(scenario_metrics.get("residual_q90_peak_daily_demand")),
+                "range_width_vs_expected_pct": rounded(scenario_metrics.get("uncertainty_range_width_pct")),
+            },
+        },
+        "forecast_daily": forecast_daily_records,
     }
 
 
@@ -587,6 +728,70 @@ def render_ai_recommendation(st, result: dict[str, object]) -> None:
         st.markdown(f"- **{name}** `{status}`: {detail}")
 
     st.info(str(recommendation.get("manager_note", "")))
+
+
+def render_dashboard_assistant(st, context: dict[str, object], answer_dashboard_question, recommended_prompts: list[str]) -> None:
+    if "dashboard_assistant_question" not in st.session_state:
+        st.session_state["dashboard_assistant_question"] = ""
+
+    st.markdown('<div class="panel">', unsafe_allow_html=True)
+    section_label(st, "Ask the Dashboard", "Gemini answers from the loaded catalog, categories, revenue trend, glossary, and opportunity queue")
+
+    selected_prompt = None
+    prompt_rows = [recommended_prompts[:3], recommended_prompts[3:6]]
+    for prompt_row in prompt_rows:
+        prompt_cols = st.columns(3)
+        for col, prompt in zip(prompt_cols, prompt_row):
+            if col.button(prompt, key=f"dashboard-assistant-prompt-{prompt}", use_container_width=True):
+                selected_prompt = prompt
+
+    if selected_prompt:
+        st.session_state["dashboard_assistant_question"] = selected_prompt
+        with st.spinner("Asking the dashboard assistant..."):
+            st.session_state["dashboard_assistant_result"] = answer_dashboard_question(selected_prompt, context, ROOT)
+
+    question = st.text_input(
+        "Ask a question",
+        key="dashboard_assistant_question",
+        placeholder="Try: Find doormat products, summarize Bath & Beauty, or explain price elasticity...",
+    )
+    ask_cols = st.columns([0.85, 3.15])
+    if ask_cols[0].button("Ask Assistant", type="primary", use_container_width=True):
+        with st.spinner("Asking the dashboard assistant..."):
+            st.session_state["dashboard_assistant_result"] = answer_dashboard_question(question, context, ROOT)
+    ask_cols[1].caption("The assistant uses compact dashboard data slices and will say when it is relying on derived demo estimates.")
+
+    result = st.session_state.get("dashboard_assistant_result")
+    if isinstance(result, dict):
+        assistant = result.get("assistant", {})
+        if not isinstance(assistant, dict):
+            assistant = {}
+        if result.get("fallback_used"):
+            st.caption(f"Fallback reasoning used: {result.get('fallback_reason', 'Gemini was unavailable.')}")
+        else:
+            st.caption(f"Gemini response from {result.get('model', 'configured model')} | intent: {result.get('intent', 'general')}")
+
+        answer = str(assistant.get("answer", "")).strip()
+        if answer:
+            st.markdown(answer)
+        if assistant.get("summary"):
+            st.info(str(assistant["summary"]))
+
+        detail_cols = st.columns([1.0, 1.0])
+        with detail_cols[0]:
+            st.markdown("**Referenced data**")
+            for item in assistant.get("referenced_data", []):
+                st.markdown(f"- {item}")
+        with detail_cols[1]:
+            st.markdown("**Suggested follow-ups**")
+            for item in assistant.get("suggested_followups", []):
+                st.markdown(f"- {item}")
+        if assistant.get("limitations"):
+            st.caption(str(assistant["limitations"]))
+    else:
+        st.caption("Use a recommended prompt or ask your own question about products, categories, metrics, revenue trend, or how to use the app.")
+
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def record_manager_action(st, record_decision, payload: dict[str, object], action: str, note: str) -> None:
@@ -676,17 +881,57 @@ def style_chart(fig):
     return fig
 
 
+def set_active_page(st, page: str) -> None:
+    st.session_state["active_page"] = page
+    st.session_state["sidebar_page"] = page
+
+
+def persistent_top_nav(st) -> str:
+    if st.session_state.get("active_page") not in NAV_PAGES:
+        st.session_state["active_page"] = NAV_PAGES[0]
+
+    st.markdown(
+        """
+        <div class="top-nav-brand">
+            <div class="logo-mark">PO</div>
+            <div>
+                <div class="top-nav-title">PriceOptima</div>
+                <div class="top-nav-subtitle">Navigation stays available even if the native Streamlit sidebar is collapsed.</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    nav_cols = st.columns([1, 1, 1, 1, 2.4])
+    for col, page_name in zip(nav_cols[:4], NAV_PAGES):
+        if col.button(
+            page_name,
+            key=f"top-nav-{page_name}",
+            type="primary" if st.session_state["active_page"] == page_name else "secondary",
+            use_container_width=True,
+        ):
+            set_active_page(st, page_name)
+            st.rerun()
+    return st.session_state["active_page"]
+
+
 def sidebar(st, context: dict[str, object]) -> tuple[str, int, str]:
     metrics = context["overview_metrics"]
     categories = ["All Categories"] + context["category_summary"]["category"].tolist()
 
     st.sidebar.markdown('<div class="sidebar-brand">PriceOptima</div>', unsafe_allow_html=True)
     st.sidebar.markdown('<div class="sidebar-subtitle">Retail Intelligence</div>', unsafe_allow_html=True)
+    active_page = st.session_state.get("active_page", NAV_PAGES[0])
+    page_index = NAV_PAGES.index(active_page) if active_page in NAV_PAGES else 0
     page = st.sidebar.radio(
         "Navigation",
-        ["Overview", "Product Pricing", "Scenario Analysis", "AI Recommendations"],
+        NAV_PAGES,
+        index=page_index,
+        key="sidebar_page",
         label_visibility="collapsed",
     )
+    st.session_state["active_page"] = page
 
     st.sidebar.markdown("---")
     price_adjustment = st.sidebar.slider("Simulated Price Adjustment (%)", -20, 20, 8, 1)
@@ -697,8 +942,8 @@ def sidebar(st, context: dict[str, object]) -> tuple[str, int, str]:
     st.sidebar.markdown(
         f"""
         <div class="sidebar-status">
-            <strong>Model Loaded</strong><br>
-            XGBoost demand model<br>
+            <strong>Model Artifacts Loaded</strong><br>
+            Routed forecast outputs<br>
             <span style="color:#07976d;font-weight:700;">{metrics["model_ready_products"]:,} model-ready products</span>
         </div>
         <div class="sidebar-status">
@@ -789,7 +1034,7 @@ def demand_chart(go, scenario_frame):
     fig.add_trace(
         go.Scatter(
             x=forecast["date"],
-            y=forecast["upper_bound"],
+            y=forecast["residual_sim_q90"],
             mode="lines",
             line={"width": 0},
             showlegend=False,
@@ -799,31 +1044,40 @@ def demand_chart(go, scenario_frame):
     fig.add_trace(
         go.Scatter(
             x=forecast["date"],
-            y=forecast["lower_bound"],
+            y=forecast["residual_sim_q10"],
             mode="lines",
             line={"width": 0},
             fill="tonexty",
-            fillcolor="rgba(7,151,109,0.12)",
-            name="Confidence Range",
+            fillcolor="rgba(15,103,255,0.12)",
+            name="Typical Volatile Range",
             hoverinfo="skip",
         )
     )
     fig.add_trace(
         go.Scatter(
             x=forecast["date"],
-            y=forecast["baseline_forecast"],
-            name="Baseline Forecast",
+            y=forecast["expected_forecast"],
+            name="Expected Forecast",
             mode="lines",
-            line={"color": "#7f8ba6", "width": 2, "dash": "dot"},
+            line={"color": "#f47b20", "width": 3},
         )
     )
     fig.add_trace(
         go.Scatter(
             x=forecast["date"],
-            y=forecast["scenario_forecast"],
-            name="Scenario Forecast",
+            y=forecast["high_demand_forecast"],
+            name="High-Demand Forecast",
             mode="lines",
-            line={"color": "#07976d", "width": 3, "dash": "dash"},
+            line={"color": "#07976d", "width": 3},
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=forecast["date"],
+            y=forecast["simulated_volatile_demand"],
+            name="Simulated Volatile Demand",
+            mode="lines",
+            line={"color": "#e34242", "width": 2.5, "dash": "dash"},
         )
     )
     fig.update_layout(
@@ -840,8 +1094,9 @@ def demand_chart(go, scenario_frame):
     return style_chart(fig)
 
 
-def price_curve_chart(go, curve, current_price: float, scenario_price: float):
+def price_curve_chart(go, curve, current_price: float, scenario_price: float, scenario_metrics: dict[str, object] | None = None):
     best = curve.sort_values("expected_revenue_30", ascending=False).iloc[0]
+    y_values = curve["expected_revenue_30"].dropna().astype(float).tolist()
     fig = go.Figure()
     fig.add_trace(
         go.Scatter(
@@ -849,37 +1104,95 @@ def price_curve_chart(go, curve, current_price: float, scenario_price: float):
             y=curve["expected_revenue_30"],
             mode="lines",
             name="Expected Revenue",
-            line={"color": "#0f67ff", "width": 3},
+            line={"color": "#0f67ff", "width": 3.2, "shape": "spline", "smoothing": 0.55},
+            hovertemplate="Price: $%{x:.2f}<br>Revenue: $%{y:,.0f}<extra></extra>",
         )
     )
     fig.add_trace(
         go.Scatter(
             x=[float(best["price"])],
             y=[float(best["expected_revenue_30"])],
-            mode="markers+text",
+            mode="markers",
             name="Sweet Spot",
             marker={"size": 12, "color": "#07976d", "line": {"color": "#ffffff", "width": 2}},
-            text=[f"Optimal ${float(best['price']):.2f}"],
-            textposition="top center",
+            hovertemplate="Sweet spot<br>Price: $%{x:.2f}<br>Revenue: $%{y:,.0f}<extra></extra>",
         )
     )
     scenario_y = curve.iloc[(curve["price"] - scenario_price).abs().argsort()[:1]]["expected_revenue_30"].iloc[0]
+    if scenario_metrics is not None:
+        scenario_y = as_float(scenario_metrics.get("expected_revenue_30"), float(scenario_y))
     current_y = curve.iloc[(curve["price"] - current_price).abs().argsort()[:1]]["expected_revenue_30"].iloc[0]
-    fig.add_vline(x=current_price, line_dash="dot", line_color="#f47b20")
-    fig.add_vline(x=scenario_price, line_dash="dash", line_color="#07976d")
+    y_values.extend([float(current_y), float(scenario_y), float(best["expected_revenue_30"])])
+    fig.add_vline(x=current_price, line_dash="dot", line_color="rgba(244,123,32,0.70)", line_width=2)
+    fig.add_vline(x=scenario_price, line_dash="dash", line_color="rgba(7,151,109,0.70)", line_width=2)
     fig.add_trace(
         go.Scatter(
             x=[current_price, scenario_price],
             y=[current_y, scenario_y],
             mode="markers",
             name="Current and Scenario",
-            marker={"size": 10, "color": ["#f47b20", "#07976d"]},
+            marker={"size": 9, "color": ["#f47b20", "#07976d"], "line": {"color": "#ffffff", "width": 1.5}},
+            hovertemplate="Price: $%{x:.2f}<br>Revenue: $%{y:,.0f}<extra></extra>",
         )
     )
+    if scenario_metrics is not None:
+        q10_revenue = as_float(scenario_metrics.get("residual_q10_revenue_30"))
+        q90_revenue = as_float(scenario_metrics.get("residual_q90_revenue_30"))
+        high_revenue = as_float(scenario_metrics.get("high_demand_revenue_30"))
+        volatile_revenue = as_float(scenario_metrics.get("simulated_volatile_revenue_30"))
+        y_values.extend([value for value in [q10_revenue, q90_revenue, high_revenue, volatile_revenue] if value > 0])
+        if q90_revenue > 0 or q10_revenue > 0:
+            fig.add_trace(
+                go.Scatter(
+                    x=[scenario_price, scenario_price],
+                    y=[q10_revenue, q90_revenue],
+                    mode="lines",
+                    name="Volatile Revenue Range",
+                    line={"color": "rgba(15,103,255,0.22)", "width": 12},
+                    hovertemplate="Typical volatile range<br>$%{y:,.0f}<extra></extra>",
+                )
+            )
+        fig.add_trace(
+            go.Scatter(
+                x=[scenario_price, scenario_price, scenario_price],
+                y=[scenario_y, high_revenue, volatile_revenue],
+                mode="markers",
+                name="Scenario Revenues",
+                marker={
+                    "size": [10, 11, 10],
+                    "color": ["#f47b20", "#07976d", "#d84a4a"],
+                    "symbol": ["circle", "diamond", "x"],
+                    "line": {"color": "#ffffff", "width": 1.5},
+                },
+                text=["Expected", "High-demand", "Volatile path"],
+                hovertemplate="%{text}<br>Price: $%{x:.2f}<br>Revenue: $%{y:,.0f}<extra></extra>",
+            )
+        )
+
+    x_min = float(curve["price"].min())
+    x_max = float(curve["price"].max())
+    x_pad = max((x_max - x_min) * 0.08, current_price * 0.035)
+    y_min = min(y_values) if y_values else 0.0
+    y_max = max(y_values) if y_values else 1.0
+    y_pad = max((y_max - y_min) * 0.22, y_max * 0.08, 1.0)
+    y_floor = max(0.0, y_min - y_pad)
+    y_ceiling = y_max + y_pad
+
+    fig.add_annotation(
+        x=float(best["price"]),
+        y=float(best["expected_revenue_30"]),
+        text=f"Optimal ${float(best['price']):.2f}",
+        showarrow=False,
+        yshift=18,
+        font={"color": "#07976d", "size": 11},
+        bgcolor="rgba(255,255,255,0.72)",
+        bordercolor="rgba(7,151,109,0.20)",
+        borderpad=3,
+    )
     fig.update_layout(
-        height=360,
-        margin={"l": 10, "r": 10, "t": 10, "b": 10},
-        legend={"orientation": "h", "y": 1.08},
+        height=390,
+        margin={"l": 14, "r": 18, "t": 72, "b": 18},
+        legend={"orientation": "h", "y": 1.22, "x": 0, "yanchor": "bottom", "xanchor": "left"},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         xaxis_title="Price",
@@ -887,8 +1200,8 @@ def price_curve_chart(go, curve, current_price: float, scenario_price: float):
         yaxis_tickprefix="$",
         xaxis_tickprefix="$",
     )
-    fig.update_yaxes(gridcolor="#e7edf8")
-    fig.update_xaxes(gridcolor="#eef3fb")
+    fig.update_yaxes(gridcolor="#dfe8f6", range=[y_floor, y_ceiling], nticks=6)
+    fig.update_xaxes(gridcolor="#eef3fb", range=[x_min - x_pad, x_max + x_pad], nticks=6)
     return style_chart(fig)
 
 
@@ -916,7 +1229,7 @@ def opportunities_table(opportunities, limit: int = 8):
     ].rename(columns={"category": "Category", "risk_level": "Risk"})
 
 
-def render_overview(st, go, context: dict[str, object]) -> None:
+def render_overview(st, go, context: dict[str, object], answer_dashboard_question, recommended_prompts: list[str]) -> None:
     title_bar(
         st,
         "Retail Pricing Command Center",
@@ -996,6 +1309,8 @@ def render_overview(st, go, context: dict[str, object]) -> None:
             unsafe_allow_html=True,
         )
 
+    render_dashboard_assistant(st, context, answer_dashboard_question, recommended_prompts)
+
     st.markdown('<div class="panel">', unsafe_allow_html=True)
     section_label(st, "Top Price Opportunities Requiring Attention")
     st.dataframe(opportunities_table(opportunities, 6), use_container_width=True, hide_index=True)
@@ -1007,7 +1322,7 @@ def render_pricing(st, context: dict[str, object], selected_category: str, gener
         st,
         "Product Pricing Opportunities",
         "Pricing recommendations across the active product portfolio.",
-        "Model: XGBoost ready",
+        "Model Artifacts Ready",
     )
     opportunities = context["opportunities"].copy()
     catalog_index = context["catalog"].set_index("StockCode", drop=False)
@@ -1124,6 +1439,7 @@ def render_scenario(
     )
     catalog = context["catalog"]
     product_daily = context["product_daily"]
+    forecast_scenarios = context.get("three_forecasts")
     products = catalog[catalog["is_sellable"] & catalog["is_recently_active"]].copy()
     categories = sorted(products["category"].dropna().unique().tolist())
     default_category = selected_category if selected_category in categories else categories[0]
@@ -1145,9 +1461,9 @@ def render_scenario(
 
     selected_code = options[selected_label]
     product_row = products[products["StockCode"].eq(selected_code)].iloc[0]
-    scenario_frame, scenario_metrics = scenario_forecast(product_daily, product_row, price_adjustment, horizon)
+    scenario_frame, scenario_metrics = scenario_forecast(product_daily, product_row, price_adjustment, horizon, forecast_scenarios)
     scenario_risk = scenario_risk_level(product_row, scenario_metrics)
-    scenario_payload_data = build_scenario_payload(product_row, scenario_metrics, horizon, scenario_risk)
+    scenario_payload_data = build_scenario_payload(product_row, scenario_metrics, horizon, scenario_risk, scenario_frame)
     scenario_ai_key = recommendation_session_key(scenario_payload_data)
     curve = price_curve_for_product(product_row)
     scenario_price = scenario_metrics["suggested_price"]
@@ -1169,7 +1485,8 @@ def render_scenario(
     chart_cols = st.columns([1.05, 1.0])
     with chart_cols[0]:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
-        section_label(st, "Historical and Forecasted Demand")
+        source_label = "model-backed scenarios" if scenario_metrics.get("forecast_data_source") == "model_artifact" else "synthetic fallback scenarios"
+        section_label(st, "Historical and Forecasted Demand", f"Expected, high-demand, and volatile paths from {source_label}")
         st.plotly_chart(
             demand_chart(go, scenario_frame),
             use_container_width=True,
@@ -1178,9 +1495,9 @@ def render_scenario(
         st.markdown("</div>", unsafe_allow_html=True)
     with chart_cols[1]:
         st.markdown('<div class="panel">', unsafe_allow_html=True)
-        section_label(st, "Price vs Expected Revenue")
+        section_label(st, "Price vs Expected Revenue", "Selected-price markers compare expected, high-demand, and volatile revenue")
         st.plotly_chart(
-            price_curve_chart(go, curve, float(product_row["current_price"]), float(scenario_price)),
+            price_curve_chart(go, curve, float(product_row["current_price"]), float(scenario_price), scenario_metrics),
             use_container_width=True,
             config={"displayModeBar": False, "responsive": True},
         )
@@ -1195,6 +1512,12 @@ def render_scenario(
         if scenario_margin >= as_float(product_row["min_margin_rate"])
         else "Scenario would fall below the derived margin guardrail."
     )
+    high_gap = as_float(scenario_metrics.get("high_demand_gap_pct"))
+    uncertainty_width = as_float(scenario_metrics.get("uncertainty_range_width_pct"))
+    scenario_note = (
+        f"High-demand planning is {high_gap * 100:.0f}% above expected demand, "
+        f"and the typical volatile range spans {uncertainty_width * 100:.0f}% of expected demand."
+    )
     st.markdown(
         f"""
         <div class="assistant-panel">
@@ -1207,7 +1530,7 @@ def render_scenario(
             <div class="insight-title">Reasoning</div>
             <div class="insight-copy">
                 Price sensitivity is estimated at {product_row["elasticity"]:.2f}. {escape(demand_note)}
-                {escape(margin_note)}
+                {escape(margin_note)} {escape(scenario_note)}
             </div>
         </div>
         """,
@@ -1407,10 +1730,18 @@ def main() -> None:
 
     context = get_context()
     apply_theme(st)
-    page, sidebar_delta, selected_category = sidebar(st, context)
+    page = persistent_top_nav(st)
+    sidebar_page, sidebar_delta, selected_category = sidebar(st, context)
+    page = st.session_state.get("active_page", sidebar_page)
 
     if page == "Overview":
-        render_overview(st, go, context)
+        render_overview(
+            st,
+            go,
+            context,
+            deps["answer_dashboard_question"],
+            deps["recommended_dashboard_prompts"],
+        )
     elif page == "Product Pricing":
         render_pricing(st, context, selected_category, deps["generate_recommendation"], deps["record_decision"])
     elif page == "Scenario Analysis":
