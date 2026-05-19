@@ -7,7 +7,7 @@ import re
 import time
 from typing import Any, Mapping
 
-from src.gemini_agent import load_gemini_settings
+from src.gemini_agent import _clear_disabled_local_proxy, load_gemini_settings
 
 
 RECOMMENDED_DASHBOARD_PROMPTS = [
@@ -655,6 +655,7 @@ def _assistant_prompt(payload: Mapping[str, Any]) -> str:
 
 
 def _call_gemini(payload: Mapping[str, Any], settings: Mapping[str, Any]) -> dict[str, Any]:
+    _clear_disabled_local_proxy()
     from google import genai
     from google.genai import types
 

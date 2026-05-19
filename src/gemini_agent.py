@@ -14,6 +14,8 @@ DEFAULT_MODEL = "gemini-3-flash-preview"
 DEFAULT_TIMEOUT_SECONDS = 20.0
 DEFAULT_RETRY_ATTEMPTS = 2
 DEFAULT_RETRY_BACKOFF_SECONDS = 1.5
+PROXY_ENV_KEYS = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
+DISABLED_LOCAL_PROXY_MARKERS = ("127.0.0.1:9", "localhost:9")
 
 
 def _coerce_float(value: Any, default: float = 0.0) -> float:
@@ -43,8 +45,16 @@ def _load_env_file(path: Path) -> None:
             os.environ[key] = value
 
 
+def _clear_disabled_local_proxy() -> None:
+    for key in PROXY_ENV_KEYS:
+        value = os.environ.get(key, "")
+        if any(marker in value for marker in DISABLED_LOCAL_PROXY_MARKERS):
+            os.environ.pop(key, None)
+
+
 def load_gemini_settings(root: Path | str | None = None) -> dict[str, Any]:
     root_path = Path(root) if root is not None else Path.cwd()
+    _clear_disabled_local_proxy()
 
     try:
         from dotenv import load_dotenv
@@ -333,6 +343,7 @@ def validate_recommendation(value: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _call_gemini(payload: Mapping[str, Any], settings: Mapping[str, Any]) -> dict[str, Any]:
+    _clear_disabled_local_proxy()
     from google import genai
     from google.genai import types
 
